@@ -1,0 +1,180 @@
+* =============================================================================
+*  modelos.lib — modelos COMPORTAMENTAIS usados nos roteiros por bloco
+*  TCC: Interface Planta–Máquina de baixo custo (PMI)
+*
+*  O que é um modelo comportamental: em vez de copiar os transistores internos
+*  do chip (o que o fabricante faz nos modelos oficiais), descrevemos o que o
+*  chip FAZ, com os números do datasheet: ganho, ruído, corrente de entrada,
+*  queda de tensão etc. É o caminho quando o modelo oficial não roda no
+*  ngspice (caso do INA333 da TI, testado de novo em 27/09/2026) ou quando o
+*  fabricante não publica modelo (LT3042 Tokmas, B0305S, HT7333).
+*
+*  Quando existe modelo oficial que RODA (MCP6002 da Microchip), os roteiros
+*  usam o oficial, e não estes.
+*
+*  Sintaxe: fontes "B" do ngspice (tensão ou corrente dada por uma expressão).
+* =============================================================================
+
+
+* -----------------------------------------------------------------------------
+* AMPLIFICADOR OPERACIONAL genérico — 5 pinos: IN+ IN- V+ V- SAÍDA
+*   Todas as fontes internas são referidas ao pino V- (e não ao nó 0 global):
+*   assim o modelo funciona numa ilha que FLUTUA em relação à terra.
+*   aol  ganho em malha aberta (V/V)       gbw  produto ganho-banda (Hz)
+*   vos  offset (V)                        ib   corrente de polarização (A)
+*   rn   resistor que imita o ruído de tensão: rn = en²/(4kT)
+*   rout resistência de saída em malha aberta (Ω)
+*   A saída fica presa entre os trilhos (10 mV de folga): saturação real.
+* -----------------------------------------------------------------------------
+.subckt ampop_beh inp inn vcc vee out
++ params: aol=1e6 gbw=1e6 vos=0 ib=1e-12 rn=1 rout=100 cin=3e-12
+* correntes de polarização saindo das entradas para o terra local (vee)
+Ibp inp vee {ib}
+Ibn inn vee {ib}
+Cip inp vee {cin}
+Cin inn vee {cin}
+* ruído de tensão como resistor térmico em série com a entrada +
+Rn  inp n1 {rn}
+* offset em série
+Vos n1 n2 dc {vos}
+* estágio de ganho com polo dominante em fp = gbw/aol, referido ao meio do trilho
+Bmid mid vee V = (V(vcc)-V(vee))/2
+Gm  vee n3 n2 inn {aol/1k}
+Rp  n3 mid 1k
+Cp  n3 mid {1/(6.2831853*gbw/aol*1k)}
+* saída limitada aos trilhos por uma curva suave (tangente hiperbólica) com inclinação 1 no
+* meio: dentro da malha de realimentação a leve compressão é corrigida pelo ganho
+* alto, e a derivada contínua ajuda o SPICE a convergir (um min/max "duro" não).
+Bo  n4 vee V = V(mid,vee) + (V(vcc)-V(vee)-0.02)/2*tanh((V(n3)-V(mid))/((V(vcc)-V(vee)-0.02)/2))
+Ro  n4 out {rout}
+.ends ampop_beh
+
+
+* -----------------------------------------------------------------------------
+* AMPLIFICADOR DE INSTRUMENTAÇÃO de 3 amp-ops, ganho por RG externo
+* Pinos (mesma ordem do símbolo KiCad do INA333):
+*     1=RG  2=IN-  3=IN+  4=V-  5=REF  6=SAÍDA  7=V+  8=RG
+* Ganho: G = 1 + 100k/RG  (resistores internos de 50 kΩ, como no INA333)
+*
+* Por que 3 amp-ops de verdade no 1º estágio: com RG dividido em dois, o ponto
+* do meio fica na tensão de MODO COMUM das entradas — é de lá que o acionamento
+* do eletrodo de referência (bloco S3) tira o sinal.
+*
+* Parâmetros: ib, vos, rn (ruído), cmrr (V/V, catálogo), g (ganho, só para
+* escalar o erro de CMRR — tem de ser igual a 1+100k/RG), cin (capacitância
+* de cada entrada até V-), fbw (polo de banda), swing (folga da saída ao
+* trilho). Fontes internas referidas a V-, para funcionar com a ilha flutuando.
+* Os amp-ops internos são ideais para não contar duas vezes os erros
+* que o datasheet já resume em vos e cmrr.
+* -----------------------------------------------------------------------------
+.subckt ina3_beh rg1 inn inp vee ref out vcc rg8
++ params: ib=200e-12 vos=25e-6 rn=150e3 cmrr=1e5 g=11 cin=3e-12 rin=100e9 fbw=3.5e3 swing=0.05
+* entradas: polarização, impedância e capacitância até o terra da ilha
+Ibp inp vee {ib}
+Ibn inn vee {ib}
+Rip inp vee {rin}
+Rin inn vee {rin}
+Cip inp vee {cin}
+Cin inn vee {cin}
+* ruído e offset referidos à entrada, no ramo IN+
+Rn  inp a {rn}
+Vos a   b  dc {vos}
+* 1º estágio: A1 força V(rg1)=V(b); A2 força V(rg8)=V(inn); 50 k de realimentação
+E1  o1 vee b   rg1 1e6
+R1  o1 rg1 50k
+E2  o2 vee inn rg8 1e6
+R2  o2 rg8 50k
+* 2º estágio: diferença (ganho 1) + REF + erro de modo comum (Vcm·G/CMRR)
+*   Vcm é medido em relação a REF, que é o "zero" do circuito de alimentação única.
+Bd  d  vee V = V(o1)-V(o2) + V(ref,vee) + ((V(inp)+V(inn))/2 - V(ref))*{g}/{cmrr}
+* polo de banda (referido a REF) e saída limitada entre os trilhos
+Rbw d  f  1k
+Cbw f  ref {1/(6.2831853*fbw*1k)}
+* limite suave aos trilhos: linear no meio; perto de cada trilho uma curva "softplus"
+* de 20 mV. (O min/max duro fazia o transiente do sistema completo abortar.)
+Bo  h  vee V = V(f,vee) - 0.02*ln(1+exp((V(f,vee)-(V(vcc,vee)-{swing}))/0.02)) + 0.02*ln(1+exp(({swing}-V(f,vee))/0.02))
+Ro  h  out 10
+.ends ina3_beh
+
+
+* -----------------------------------------------------------------------------
+* REGULADOR LINEAR (LDO) — 3 pinos: ENTRADA SAÍDA TERRA
+*   vset   tensão de saída nominal (V)
+*   ron    resistência do transistor em queda (Ω) = queda de catálogo / corrente
+*   iq     corrente de repouso (A), tirada da entrada
+*   psrr   fração da variação da entrada que passa para a saída em baixa
+*          frequência (V/V; ex. 5,6e-4 = 65 dB)
+*   fc     frequência em que a impedância de saída chega a 1 Ω (Hz): representa
+*          a banda do laço de controle — HIPÓTESE quando o datasheet não informa
+*   zhf    impedância de saída máxima em alta frequência (Ω)
+*   rload  inclinação da regulação de carga (Ω)
+* Como funciona (versão robusta, que converge sempre):
+*   saída ideal = o MENOR entre [vset + psrr·(Vin - vset)] e [Vin - ron·I]
+*   (o primeiro é a regulação normal; o segundo é o regulador "em queda");
+*   em série, uma impedância que cresce com a frequência como um indutor
+*   (L = 1/(2π·fc)) e para em zhf: é o que o laço de controle faz na prática.
+*   A entrada consome a corrente de saída mais iq.
+* (Uma 1ª versão com amplificador de erro e limites min/max aninhados não
+*  convergia no ponto de operação do ngspice; testado em 27/09/2026.)
+* -----------------------------------------------------------------------------
+.subckt ldo_beh in out gnd
++ params: vset=3.3 ron=0.4 iq=55e-6 psrr=5.6e-4 fc=100e3 zhf=1 rload=0.01
+* mínimo SUAVE entre regulação (a) e queda (b): (a+b)/2 - sqrt(((a-b)/2)² + (1 mV)²).
+* Difere do mínimo exato só em ~1 mV perto da transição, e tem derivada contínua:
+* com o min() "duro" alguns transientes longos abortavam (testado em 27/09/2026).
+Ba  a1 gnd V = {vset} + {psrr}*(V(in,gnd)-{vset})
+Bb  b1 gnd V = V(in,gnd) - {ron}*I(Vsen)
+Bo  o1 gnd V = (V(a1,gnd)+V(b1,gnd))/2 - sqrt(((V(a1,gnd)-V(b1,gnd))/2)**2 + 1e-6) - {rload}*I(Vsen)
+Lz  o1 o2 {1/(6.2831853*fc)}
+Rz  o1 o2 {zhf}
+Vsen o2 out dc 0
+* entrada: corrente de saída + repouso
+Bi  in gnd I = max(I(Vsen),0) + {iq}
+.ends ldo_beh
+
+
+* -----------------------------------------------------------------------------
+* CONVERSOR CC-CC ISOLADO SEM REGULAÇÃO (tipo B0305S-1WR3)
+* Pinos: +ENT -ENT +SAÍDA -SAÍDA
+*   n       relação de espiras efetiva (Vout/Vin em 10 % de carga)
+*   rout    inclinação da regulação de carga (Ω) — 8 % típ. / 15 % máx. de 10 a 100 %
+*   inom    corrente em 10 % de carga (A), ponto onde Vout = n·Vin
+*   ef      eficiência na carga nominal (usada para a corrente de entrada)
+*   iq0     corrente de entrada sem carga (A) — 10 a 18 mA no datasheet
+*   vrip    ondulação de pico a pico na saída (V) na frequência fsw
+*   ciso    capacitância da barreira entre os dois terras (F)
+* -----------------------------------------------------------------------------
+.subckt dcdc_iso_beh inp inn outp outn
++ params: n=1.515 rout=2.2 inom=0.02 ef=0.72 iq0=14e-3 vrip=0.03 fsw=220e3 ciso=20e-12
+* saída: n·Vin + inclinação de carga + ondulação quadrada suavizada
+Bs  s  outn V = {n}*V(inp,inn) - {rout}*(I(Vso)-{inom})
+Vr  s  s2 dc 0 sin(0 {vrip/2} {fsw})
+Vso s2 outp dc 0
+* entrada: potência de saída / eficiência + consumo sem carga
+Bi  inp inn I = V(outp,outn)*max(I(Vso),0)/({ef}*max(V(inp,inn),0.5)) + {iq0}*min(V(inp,inn)/3,1)
+* a barreira: único caminho entre os dois lados
+Ciso inn outn {ciso}
+Riso inn outn 1e12
+.ends dcdc_iso_beh
+
+
+* -----------------------------------------------------------------------------
+* PAINEL FOTOVOLTAICO — modelo de um diodo, 2 pinos: + -
+*   isc    corrente de curto-circuito em 1000 W/m² (A)
+*   g      irradiância relativa (1 = 1000 W/m²)
+*   is0    corrente de saturação do conjunto a 25 °C (A) — ajustada para dar Voc
+*   rs,rsh resistências série e paralela (Ω)
+*   tcel   temperatura das células (°C)
+* As ns = 10 células em série viram UM diodo com N = ns·n = 10 × 1,3 = 13 e
+* EG = ns × 1,12 eV = 11,2 (assim a dependência com a temperatura fica a de
+* 10 junções de silício). A temperatura é dada por instância (temp=).
+* (Uma primeira versão com fonte B e exp() deu Voc errado no ngspice; o
+*  diodo SPICE nativo evita o problema e já traz a física de temperatura.)
+* -----------------------------------------------------------------------------
+.subckt painel_pv pos neg params: isc=0.22 g=1 is0=1.9e-9 rs=1.5 rsh=500 tcel=25
+Iph neg a {isc*g}
+Dpv a neg DPV temp={tcel}
+.model DPV D(IS={is0} N=13 EG=11.2 XTI=3 TNOM=25)
+Rsh a  neg {rsh}
+Rs  a  pos {rs}
+.ends painel_pv

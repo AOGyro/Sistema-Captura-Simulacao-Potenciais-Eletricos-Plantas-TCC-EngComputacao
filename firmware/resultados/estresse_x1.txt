@@ -1,0 +1,94 @@
+Adding SPI flash device
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x1010
+load:0x403cbf10,len:0x9f4
+load:0x403ce710,len:0x2ea4
+entry 0x403cbf10
+
+0,596,9999113,9999113
+1,646,10001235,9999113
+2,696,9999883,9999113
+3,746,10000149,9999252
+4,796,10001163,9999612
+5,846,10000658,9999944
+6,896,10000681,10000188
+7,946,10000714,10000448
+8,996,10000254,10000647
+9,1046,10000276,10000736
+10,1096,10000592,10000736
+11,1147,10000287,10000636
+12,1196,10000271,10000520
+13,1246,10000586,10000448
+14,1296,10000908,10000398
+15,1346,9999905,10000365
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+#PMI no: firmware de aquisicao (07_Firmware/pmi_no)
+#MODO_SIMULADO: sinal de planta falso (sem ADS122C04)
+#MODO_ESTRESSE: sinal 1x mais rapido (20 SPS), CSV de toda amostra, pagina pedida 10x/s
+#STAT t=5s amostras=103 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=1 lora=0/0 cpu=2% filtro_ciclos_med=633 max=695 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=98.4% carga_web=0.6% esp_timer=0.5%
+#PILHA_LIVRE adc=1676 envio=3640 bateria=2332 supervisor=1360 (bytes)
+#STAT t=10s amostras=208 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=1 lora=0/0 cpu=3% filtro_ciclos_med=644 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.8% carga_web=2.0%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=16s amostras=315 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=2 lora=0/0 cpu=3% filtro_ciclos_med=645 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=21s amostras=422 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=3 lora=0/0 cpu=3% filtro_ciclos_med=645 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=27s amostras=529 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=4 lora=0/0 cpu=3% filtro_ciclos_med=647 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=32s amostras=636 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=4 lora=0/0 cpu=3% filtro_ciclos_med=648 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=37s amostras=743 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=4 lora=0/0 cpu=3% filtro_ciclos_med=648 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.6%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=43s amostras=849 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=5 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.2% carga_web=2.6%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=48s amostras=956 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=6 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=53s amostras=1064 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=7 lora=0/0 cpu=3% filtro_ciclos_med=648 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=59s amostras=1171 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=7 lora=0/0 cpu=3% filtro_ciclos_med=648 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=64s amostras=1278 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=8 lora=0/0 cpu=3% filtro_ciclos_med=648 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=69s amostras=1385 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=9 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1042 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.6%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=75s amostras=1493 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=11 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1052 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.6%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=80s amostras=1600 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=11 lora=0/0 cpu=3% filtro_ciclos_med=648 max=1052 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=85s amostras=1707 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=12 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1052 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=91s amostras=1813 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=13 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1052 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=96s amostras=1921 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=14 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1062 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=102s amostras=2029 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=14 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1062 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.6%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=107s amostras=2136 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=15 lora=0/0 cpu=3% filtro_ciclos_med=650 max=1062 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)
+#STAT t=112s amostras=2244 perdidas=0 crc=0 i2c=0 fila_max=1 fila_cheia=0 impulsos=16 lora=0/0 cpu=3% filtro_ciclos_med=649 max=1062 bat=3850mV soc=61% (carregando) heap=262832
+#CPU IDLE=97.3% carga_web=2.5%
+#PILHA_LIVRE adc=1676 envio=3600 bateria=2332 supervisor=1360 (bytes)

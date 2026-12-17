@@ -1,0 +1,174 @@
+* ============================================================================
+*  behavioral.lib - Macromodelos comportamentais parametrizados
+*  TCC: Interface Planta-Maquina de Baixo Custo
+*
+*  MOTIVO DESTA BIBLIOTECA (registrar na monografia como limitacao):
+*  Os macromodelos PSpice oficiais da TI (INA333 SBOM382, LMP7721 SNOM096,
+*  OPAx333 SBOM166) foram baixados e testados, mas NAO convergem no ngspice 46
+*  (matriz singular nos blocos de clamp / fontes E com TABLE do PSpice), em
+*  nenhum dos modos de compatibilidade (ps, psa, lta, ltpsa, all) nem com
+*  rshunt/gmin/method=gear. Optou-se por modelos comportamentais calibrados
+*  diretamente pelos parametros de datasheet, que sao os que governam o
+*  desempenho na faixa de interesse (DC a 10 Hz):
+*     Aol, GBW, Vos, IB, ruido de tensao, ruido de corrente, CMRR, Zin.
+*  Nao-linearidades de slew rate e recuperacao de saturacao nao sao
+*  representadas - irrelevantes para sinais de mV a 10 Hz.
+*
+*  RUIDO:
+*   - Para .NOISE (dominio da frequencia): o ruido de tensao de entrada e
+*     sintetizado por um resistor "ruidoso" Rn em serie na entrada, com
+*     Rn = en^2 / (4*k*T).  A 300 K, 4kT = 1.656e-20.
+*   - Para .TRAN (dominio do tempo): usa-se TRNOISE do ngspice, que gera
+*     ruido branco + componente 1/f (parametros NALPHA/NAMP).
+*   Os dois caminhos sao mutuamente exclusivos e selecionados por parametro.
+* ============================================================================
+
+* ---------------------------------------------------------------------------
+* AMPOP COMPORTAMENTAL - 5 pinos: IN+ IN- VCC VEE OUT
+*   aol   : ganho de malha aberta em DC (V/V)
+*   gbw   : produto ganho-banda (Hz)
+*   vos   : tensao de offset de entrada (V)
+*   ib    : corrente de bias de entrada (A)
+*   rin   : resistencia diferencial de entrada (ohm)
+*   rcm   : resistencia de modo comum de entrada (ohm)
+*   cmrrv : CMRR linear (V/V), ex.: 1e6 = 120 dB
+*   rn    : resistor equivalente do ruido de tensao (ohm) = en^2/4kT
+* ---------------------------------------------------------------------------
+.subckt opamp_beh inp inn vcc vee out
++ params: aol=1e6 gbw=1e6 vos=0 ib=1e-15 rin=1e13 rcm=1e13 cmrrv=1e5 rn=1e-3
+
+* --- correntes de bias de entrada (drenadas para a terra do circuito) ---
+Ibp  inp 0 {ib}
+Ibn  inn 0 {ib}
+
+* --- impedancias de entrada ---
+Rdif inp inn {rin}
+Rcp  inp 0   {rcm}
+Rcn  inn 0   {rcm}
+
+* --- ruido de tensao referido a entrada (resistor ruidoso em serie) ---
+Rnse inp na  {rn}
+
+* --- offset de entrada ---
+Vofs na  nb  dc {vos}
+
+* --- erro de CMRR: injeta Vcm/CMRR em serie com a entrada ---
+Ecmr nb  nc  value={ (V(inp)+V(inn))/(2*cmrrv) }
+
+* --- ganho de malha aberta com polo dominante em fp = gbw/aol ---
+Eaol ng  0   nc inn {aol}
+Rpol ng  npo 1k
+Cpol npo 0   {aol/(2*3.14159265*gbw*1k)}
+
+* --- estagio de saida (impedancia de saida de 50 ohm) ---
+Eout no  0   npo 0 1
+Rout no  out 50
+.ends opamp_beh
+
+* ---------------------------------------------------------------------------
+* AMPLIFICADOR DE INSTRUMENTACAO COMPORTAMENTAL
+* 6 pinos: IN+ IN- VCC VEE OUT REF
+*   g     : ganho diferencial (V/V)
+*   vos   : offset de entrada referido a entrada (V)
+*   ib    : corrente de bias de entrada (A)
+*   rin   : impedancia de entrada (ohm)
+*   cmrrv : CMRR linear (V/V)
+*   rn    : resistor equivalente do ruido de tensao de entrada
+*   fp    : polo de banda passante do INA (Hz)
+* ---------------------------------------------------------------------------
+.subckt ina_beh inp inn vcc vee out ref
++ params: g=100 vos=25e-6 ib=200e-12 rin=1e11 cmrrv=1e5 rn=1e-3 fp=3.5e3
+
+Ibp  inp 0 {ib}
+Ibn  inn 0 {ib}
+Rcp  inp 0 {rin}
+Rcn  inn 0 {rin}
+
+* ruido e offset referidos a entrada, no ramo IN+
+Rnse inp na  {rn}
+Vofs na  nb  dc {vos}
+
+* erro de CMRR
+Ecmr nb  nc  value={ (V(inp)+V(inn))/(2*cmrrv) }
+
+* ganho diferencial + referencia
+Egan nd  0   value={ g*(V(nc)-V(inn)) + V(ref) }
+
+* polo de banda passante
+Rbw  nd  ne  1k
+Cbw  ne  ref {1/(2*3.14159265*fp*1k)}
+
+Eo   no  0   ne 0 1
+Ro   no  out 50
+.ends ina_beh
+
+* ---------------------------------------------------------------------------
+* INA333 COMPORTAMENTAL COM Rg EXTERNO - topologia classica de 3 amp-ops
+* Ordem de pinos IGUAL a do simbolo KiCad Amplifier_Instrumentation:INA333xxDGK
+*   1=Rg  2=IN-  3=IN+  4=V-  5=REF  6=OUT  7=V+  8=Rg
+*
+* Ganho: G = 1 + 100k/Rg  (R1 = R2 = 50 k, como no INA333 real)
+* Isso permite ajustar o ganho no esquematico trocando um resistor, em vez de
+* editar um parametro do modelo - e o que se faz na placa de verdade.
+*
+* CMRR: nasce do descasamento do amplificador de diferenca (A3), que e a
+* origem fisica real. Com cmrrv = 1e4 em A3 e G = 11, o CMRR total fica em
+* ~100 dB, coerente com o datasheet do INA333 para G >= 10.
+* ---------------------------------------------------------------------------
+.subckt ina333_beh rg1 inn inp vee ref out vcc rg8
+
+* --- estagio 1: dois amp-ops com realimentacao por R1/R2 e Rg externo ------
+XA1 inp rg1 vcc vee a1out opamp_beh aol=1e6 gbw=350e3 vos=12.5e-6 ib=200e-12
++   rin=1e11 rcm=1e11 cmrrv=1e6 rn=1.51e3
+R1  a1out rg1 50k
+
+XA2 inn rg8 vcc vee a2out opamp_beh aol=1e6 gbw=350e3 vos=12.5e-6 ib=200e-12
++   rin=1e11 rcm=1e11 cmrrv=1e6 rn=1.51e3
+R2  a2out rg8 50k
+
+* --- estagio 2: amplificador de diferenca de ganho unitario ---------------
+Rd1 a2out dn 10k
+Rd2 dn    out 10k
+Rd3 a1out dp 10k
+Rd4 dp    ref 10k
+XA3 dp dn vcc vee out opamp_beh aol=1e6 gbw=350e3 vos=1e-6 ib=1e-12
++   rin=1e11 rcm=1e11 cmrrv=1e4 rn=1e-3
+.ends ina333_beh
+
+* ---------------------------------------------------------------------------
+* INA350 COMPORTAMENTAL - ganho FIXO selecionavel por versao
+*   INA350ABS: G = 10 ou 20     INA350CDS: G = 30 ou 50
+*
+* Ordem de pinos mantida igual a do INA333 para permitir troca direta no
+* esquematico. Os pinos rg1/rg8 EXISTEM mas nao definem ganho (o INA350 nao
+* tem Rg externo) - ficam terminados internamente para nao flutuar.
+*
+* Datasheet SBOSA05: IB +-0,65 pA | CMRR 95 dB tip | Vos 0,2 mV tip
+*                    en 36 nV/rtHz @ 1 kHz | ruido 0,1-10 Hz 3,2 uVpp
+*                    BW 100 kHz em G=10 | Iq 100 uA
+* ---------------------------------------------------------------------------
+.subckt ina350_beh rg1 inn inp vee ref out vcc rg8 params: g=30
+
+* pinos de Rg terminados: o ganho e interno, nao ha resistor externo
+Rrg1 rg1 ref 1e12
+Rrg8 rg8 ref 1e12
+
+Ibp  inp 0 0.65e-12
+Ibn  inn 0 0.65e-12
+Rcp  inp 0 1e11
+Rcn  inn 0 1e11
+
+* ruido de tensao de entrada: en = 36 nV/rtHz -> Rn = en^2/4kT
+Rnse inp na  783
+Vofs na  nb  dc 0.2e-3
+
+* CMRR de 95 dB
+Ecmr nb  nc  value={ (V(inp)+V(inn))/2 / 56234 }
+
+Egan nd  0   value={ g*(V(nc)-V(inn)) + V(ref) }
+* banda: 100 kHz em G=10, escala com 1/G
+Rbw  nd  ne  1k
+Cbw  ne  ref {1/(2*3.14159265*(1e6/g)*1k)}
+Eo   no  0   ne 0 1
+Ro   no  out 50
+.ends ina350_beh

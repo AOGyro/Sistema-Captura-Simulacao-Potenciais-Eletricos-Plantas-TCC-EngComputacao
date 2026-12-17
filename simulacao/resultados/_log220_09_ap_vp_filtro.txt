@@ -1,0 +1,91 @@
+Unsupported Ngspice version 46
+====================================================================================================
+POTENCIAL DE ACAO E POTENCIAL DE VARIACAO AO LONGO DA CADEIA
+====================================================================================================
+
+Os dois eventos sao simulados SEPARADAMENTE, cada um sozinho, para que
+a distorcao medida seja atribuivel a ele e nao a superposicao.
+
+evento                       pico real   sobe (s)   cai (s)    energia em
+----------------------------------------------------------------------------------------------------
+Potencial de acao (AP)          4.59 mV       0.25       1.2      0.1326 Hz
+Potencial de variacao (VP)     10.13 mV       5.00      40.0      0.0040 Hz
+
+simulando AP pela cadeia analogica...
+simulando VP pela cadeia analogica...
+
+====================================================================================================
+PARTE 1 — O QUE A CADEIA ANALOGICA SOZINHA JA FAZ (sem filtro digital)
+====================================================================================================
+Eletrodos (Randles) + INA333 com ganho 11 + anti-alias RC de 10 Hz.
+
+evento                       amplitude retida   desloc. do pico    tau medido   correlacao
+----------------------------------------------------------------------------------------------------
+Potencial de acao (AP)               100.37 %           0.040 s        1.22 s      0.99900
+Potencial de variacao (VP)           100.20 %           0.090 s       40.11 s      0.99998
+
+  A cadeia analogica e praticamente transparente para os dois: a
+  impedancia de entrada de 100 Gohm nao carrega o eletrodo, e o polo
+  do anti-alias em 10 Hz esta muito acima da banda dos dois eventos.
+  Logo, a distorcao que importa NAO nasce no analogico.
+
+====================================================================================================
+PARTE 2 — O QUE O FILTRO DIGITAL FAZ COM CADA EVENTO
+====================================================================================================
+Passa-alta Butterworth de ordem 3, corte varrido; passa-baixa fixo em 5 Hz, ordem 2; fase zero (filtfilt).
+
+--- Potencial de acao (AP) — despolarizacao rapida, tudo-ou-nada
+  corte do PA   amplitude retida   area retida   tau medido   correlacao   veredito
+----------------------------------------------------------------------------------------------------
+     0.0005 Hz            99.76 %        95.6 %       1.21 s      0.99942   intacto
+     0.0010 Hz            99.41 %        86.4 %       1.20 s      0.99929   intacto
+     0.0020 Hz            98.62 %        65.4 %       1.18 s      0.99871   intacto
+     0.0050 Hz            97.14 %        25.5 %       1.13 s      0.99752   intacto
+     0.0100 Hz            96.10 %        10.7 %       1.11 s      0.99491   intacto
+     0.0200 Hz            92.72 %        -5.6 %       1.02 s      0.97543   aceitavel
+     0.0500 Hz            82.73 %         0.7 %       0.82 s      0.89594   deformado
+     0.1000 Hz            69.06 %        -0.1 %       0.60 s      0.77974   deformado
+     0.2000 Hz            51.10 %        -0.0 %       0.39 s      0.60201   deformado
+     0.5000 Hz            27.44 %         0.0 %       0.19 s      0.33620   DESTRUIDO
+
+--- Potencial de variacao (VP) — resposta graduada, lenta, de ferimento
+  corte do PA   amplitude retida   area retida   tau medido   correlacao   veredito
+----------------------------------------------------------------------------------------------------
+     0.0005 Hz            90.23 %        62.8 %      32.45 s      0.99580   aceitavel
+     0.0010 Hz            85.72 %        38.5 %      28.46 s      0.99003   aceitavel
+     0.0020 Hz            78.53 %        27.8 %      24.37 s      0.96159   deformado
+     0.0050 Hz            60.03 %         7.1 %      14.73 s      0.78212   deformado
+     0.0100 Hz            43.18 %        -1.3 %       8.55 s      0.58366   DESTRUIDO
+     0.0200 Hz            27.44 %        -1.1 %       4.72 s      0.37563   DESTRUIDO
+     0.0500 Hz            11.79 %         0.0 %       2.15 s      0.14824   DESTRUIDO
+     0.1000 Hz             5.44 %        -0.0 %       1.16 s      0.06483   DESTRUIDO
+     0.2000 Hz             2.49 %        -0.0 %       0.60 s      0.02507   DESTRUIDO
+     0.5000 Hz             0.91 %         0.0 %       0.25 s      0.00630   DESTRUIDO
+
+====================================================================================================
+PARTE 3 — A FRONTEIRA
+====================================================================================================
+  Para reter 95 % da amplitude:
+      AP tolera corte de ate 0.0100 Hz
+      VP tolera corte de ate 0.0000 Hz
+  Para reter 90 % da amplitude:
+      AP tolera corte de ate 0.0200 Hz
+      VP tolera corte de ate 0.0005 Hz   -> razao de 40x
+  Para reter 80 % da amplitude:
+      AP tolera corte de ate 0.0500 Hz
+      VP tolera corte de ate 0.0010 Hz   -> razao de 50x
+
+  LEITURA
+  ------------------------------------------------------------------------------------------------
+  Existe uma janela util, mas ela e estreita e o VP e quem a define.
+  Um corte escolhido para limpar deriva com folga — algo em torno de
+  0,05 a 0,1 Hz, valor comum na literatura de biopotenciais — deixa o
+  AP praticamente intacto e apaga o VP quase por completo.
+
+  Consequencia de projeto: se o experimento pretende medir POTENCIAL
+  DE VARIACAO, o corte tem de ficar abaixo de 0,002 Hz, e nessa faixa
+  o filtro quase nao remove deriva. Nao ha ajuste que resolva os dois
+  problemas ao mesmo tempo — e por isso que o sinal cru precisa ser
+  preservado e a filtragem tem de ser reversivel.
+
+gravado: 14_ap_vp_filtro.txt, 14_serie_AP.csv, 14_serie_VP.csv

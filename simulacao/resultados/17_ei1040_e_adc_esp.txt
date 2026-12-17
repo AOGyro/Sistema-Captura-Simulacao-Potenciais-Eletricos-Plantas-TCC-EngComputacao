@@ -1,0 +1,121 @@
+====================================================================================================
+PARTE A — A CADEIA DE REFERENCIA SIMULADA, NAO CITADA
+====================================================================================================
+
+O EI-1040 e composto por dois PGA204 e um conversor DCP010515DPB que
+gera +-15 V a partir dos 5 V da USB. Simula-lo com o MESMO modelo de
+eletrodo e a unica comparacao honesta possivel.
+
+  Desbalanceamento de impedancia dos eletrodos: 15.3 Mohm
+
+cadeia                        I_B    C_in   ganho   erro de I_B   CMRR 60 Hz    ruido RTI
+----------------------------------------------------------------------------------------------------
+EI-1040 (2 x PGA204)        500 pA     6 pF     100       7.546 mV       85.0 dB      0.687 uV
+Proposta (INA333)           200 pA     9 pF      11       3.056 mV       81.5 dB      0.703 uV
+
+  LEITURA
+  ------------------------------------------------------------------------------------------------
+  1. ERRO EM CORRENTE CONTINUA — o requisito dominante do trabalho
+
+     ATENCAO ao que se compara. O offset TOTAL soma duas parcelas de
+     sinais opostos, e comparar os totais inverte a conclusao:
+
+                 total    so meia-celula        so I_B
+     EI-1040 (2 x PGA204)   -2.383 mV         -9.929 mV      7.546 mV
+     Proposta (INA333)      -6.725 mV         -9.781 mV      3.056 mV
+
+     Pelo TOTAL, o EI-1040 parece melhor (-2.38 contra
+     -6.73 mV) — mas isso e acaso de sinal: a corrente de
+     polarizacao maior dele cancela parte da meia-celula.
+
+     O termo que o requisito R2 governa e o de I_B, isolado:
+       EI-1040 ....  7.546 mV   (0,5 nA sobre 15.3 Mohm)
+       Proposta ...  3.056 mV   (200 pA sobre a mesma assimetria)
+     A proposta e 2.5x melhor NESSE termo, que e o que a
+     tese central afirma — e que so aparece quando se separa a parcela.
+
+  2. CMRR EFETIVO — os dois caem pelo MESMO mecanismo
+     EI-1040 ....   85.0 dB   (catalogo: 110 dB em G=100)
+     Proposta ...   81.5 dB   (catalogo: 100 dB)
+     Nenhum dos dois entrega o valor de catalogo, e a diferenca entre
+     eles e de apenas 3.5 dB — contra 10 dB de diferenca nos
+     catalogos. O limite e o desbalanceamento dos eletrodos, e ele nao
+     depende de qual amplificador se compra.
+
+     Nota: os valores absolutos aqui (85 e 82 dB) sao maiores que os
+     59,4 dB da Secao 4.2.1 porque este ensaio nao inclui o
+     descasamento de capacitancia de entrada entre os dois ramos, que
+     aquela secao modela. O que vale desta tabela e a COMPARACAO entre
+     as duas cadeias, medidas em condicoes identicas.
+
+  3. RUIDO — o eletrodo domina os dois
+     EI-1040 ....  0.687 uVrms   (PGA204: 16 nV/rHz)
+     Proposta ...  0.703 uVrms   (INA333: 50 nV/rHz)
+     Diferenca de 2.3 %, apesar de o PGA204 ser 3x mais
+     silencioso. E a confirmacao mais direta de que o transdutor manda.
+
+  4. ONDE O EI-1040 E GENUINAMENTE SUPERIOR
+     Alimentado em +-15 V, ele tem faixa para G=100 sem saturar com o
+     offset de meia-celula. O circuito proposto, em 3,3 V de
+     alimentacao simples, fica limitado a G=11 e precisa delegar o
+     ganho restante ao amplificador programavel do conversor.
+     Isso nao e defeito de projeto: e o preco de operar por bateria.
+
+====================================================================================================
+PARTE B — E SE O CONVERSOR FOR O DE 12 BITS DO PROPRIO ESP32-C3?
+====================================================================================================
+
+  Fundo de escala (atenuacao de 11 dB) ....... 2450 mV
+  Degrau ideal de 12 bits .................... 598.1 uV
+  Degrau referido a entrada, com G=11 ......... 54.4 uV RTI
+  Piso de ruido do sistema ................... 0.717 uVrms RTI
+
+  Um unico degrau do conversor ja vale 76 VEZES todo o
+  piso de ruido do sistema. O conversor deixa de medir o sinal e passa
+  a medir a propria quantizacao.
+
+  E o degrau IDEAL nao e o que se obtem. Com a nao-linearidade
+  diferencial de catalogo (-7 a +7 LSB), o degrau efetivo chega a
+  8.97 mV, ou 816 uV RTI — 1138 vezes o piso.
+
+grandeza                                           ADS122C04                ESP32-C3
+----------------------------------------------------------------------------------------------------
+resolucao nominal                                    24 bits                 12 bits
+amplificador de ganho programavel                    1 a 128                  nenhum
+referencia                                  interna, 2,048 V 1,0 a 1,2 V entre chips
+nulos em 50 e 60 Hz (SINC3)                    sim, a 20 SPS                  nenhum
+degrau referido a entrada, G=11                      11.1 nV                   54 uV
+niveis sobre o sinal de 9,64 mVpp                  8.687e+05                     177
+idem, com a DNL de catalogo                                —                      12
+custo                                               US$ 8,08                US$ 0,00
+
+  O QUE A SOBREAMOSTRAGEM RESOLVE — E O QUE NAO RESOLVE
+  ------------------------------------------------------------------------------------------------
+  O sinal termina em 10 Hz, e o conversor amostra a 100 kSPS. Ha,
+  portanto, 5000 vezes de sobreamostragem disponivel de graca.
+  Para ruido BRANCO, isso vale 6.1 bits — levando os 12 bits
+  nominais a 18.1 bits efetivos.
+
+  Mas a nao-linearidade diferencial NAO e ruido branco: e um erro
+  ESTATICO, que se repete identico a cada leitura do mesmo valor de
+  entrada. Media nao remove erro estatico. Sem dither deliberado, os
+  816 uV RTI de degrau efetivo permanecem apos qualquer media.
+
+  Acrescente-se que a DNL e a INL de catalogo sao medidas a 25 C, com
+  capacitor de 100 nF na entrada e **Wi-Fi desligado**. Num no que
+  transmite, o conversor divide o silicio com o processador e com o
+  radio, e nao ha numero de catalogo para essa condicao.
+
+  VEREDITO
+  ------------------------------------------------------------------------------------------------
+  Para que o sinal de 9,64 mVpp ocupasse o fundo de escala, seria
+  necessario ganho de 254. Com esse ganho, o offset de meia-celula
+  de 10 mV sozinho produziria 2.5 V — muito alem do fundo de
+  escala. O conversor interno so seria utilizavel com cancelamento
+  ativo de offset ANTES do ganho, que e justamente o circuito que a
+  arquitetura proposta evita ter.
+
+  Economizar os US$ 8,08 do ADS122C04 custa 1138 vezes o piso de
+  ruido do sistema. E o unico bloco da lista de materiais em que o
+  componente mais caro se paga: ele e o unico que ve o sinal depois de
+  amplificado apenas 11 vezes.

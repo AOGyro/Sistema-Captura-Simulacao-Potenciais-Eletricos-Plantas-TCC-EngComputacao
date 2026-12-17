@@ -1,0 +1,64 @@
+==============================================================================
+A2 + A3 — MCP73871 COM PAINEL DE 1 W: EFEITO DO VPCC
+==============================================================================
+Carga programada 500 mA; sistema 20 mA; bateria como fonte fixa.
+Corrente de carga (mA) que chega à bateria e, entre parênteses, a tensão do painel (V).
+
+  painel  W/m²  Vbat  VPCC = IN (desligado)  258k/100k (4,40 V)  261k/100k (4,44 V, KiCad)  274k/100k (4,60 V)  301k/100k (4,93 V, projeto)  324k/100k (5,22 V)
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+   25 °C   200   3.6              17 (3.61)           14 (4.40)                  14 (4.44)           13 (4.60)                     8 (4.93)            1 (5.22)
+   25 °C   200   4.0              16 (4.01)           14 (4.40)                  14 (4.44)           13 (4.60)                     8 (4.93)            1 (5.22)
+   25 °C   500   3.6              82 (3.63)           79 (4.41)                  79 (4.45)           78 (4.61)                    72 (4.94)           62 (5.22)
+   25 °C   500   4.0              81 (4.03)           79 (4.41)                  79 (4.45)           78 (4.61)                    72 (4.94)           62 (5.22)
+   25 °C  1000   3.6             192 (3.67)          188 (4.42)                 187 (4.46)          185 (4.62)                   177 (4.95)          162 (5.23)
+   25 °C  1000   4.0             190 (4.07)          188 (4.42)                 187 (4.46)          185 (4.62)                   177 (4.95)          162 (5.23)
+   45 °C   200   3.6              16 (3.61)           11 (4.40)                  10 (4.44)            8 (4.60)                     0 (4.85)            0 (4.85)
+   45 °C   200   4.0              14 (4.01)           11 (4.40)                  10 (4.44)            8 (4.60)                     0 (4.85)            0 (4.85)
+   45 °C   500   3.6              82 (3.63)           75 (4.41)                  75 (4.45)           71 (4.61)                    57 (4.94)           34 (5.22)
+   45 °C   500   4.0              80 (4.03)           75 (4.41)                  75 (4.45)           71 (4.61)                    57 (4.94)           34 (5.22)
+   45 °C  1000   3.6             191 (3.67)          181 (4.42)                 180 (4.46)          175 (4.62)                   154 (4.95)          122 (5.23)
+   45 °C  1000   4.0             188 (4.07)          181 (4.42)                 180 (4.46)          175 (4.62)                   154 (4.95)          122 (5.23)
+   60 °C   200   3.6              15 (3.61)            5 (4.40)                   4 (4.44)            0 (4.57)                     0 (4.57)            0 (4.57)
+   60 °C   200   4.0              12 (4.00)            5 (4.40)                   4 (4.44)            0 (4.57)                     0 (4.57)            0 (4.57)
+   60 °C   500   3.6              81 (3.63)           68 (4.41)                  67 (4.45)           60 (4.61)                    34 (4.94)            0 (5.20)
+   60 °C   500   4.0              77 (4.03)           68 (4.41)                  67 (4.45)           60 (4.61)                    34 (4.94)            0 (5.20)
+   60 °C  1000   3.6             189 (3.67)          171 (4.42)                 169 (4.46)          158 (4.62)                   123 (4.94)           74 (5.22)
+   60 °C  1000   4.0             183 (4.06)          171 (4.42)                 169 (4.46)          158 (4.62)                   123 (4.94)           74 (5.22)
+
+Carga média nas 18 condições acima (mesmo peso para cada uma):
+  VPCC = IN (desligado)             94.8 mA   (+0.0 % vs desligado)
+  258k/100k (4,40 V)                88.1 mA   (-7.1 % vs desligado)
+  261k/100k (4,44 V, KiCad)         87.3 mA   (-7.9 % vs desligado)
+  274k/100k (4,60 V)                83.0 mA   (-12.5 % vs desligado)
+  301k/100k (4,93 V, projeto)       69.6 mA   (-26.6 % vs desligado)
+  324k/100k (5,22 V)                50.5 mA   (-46.7 % vs desligado)
+
+Folga mínima entre a entrada e a bateria (V) — quanto menor, mais perto do comparador
+que desliga o carregador e do liga-desliga; bateria de 3,6 a 4,2 V, 25 a 60 °C, 20 a 110 %
+de irradiância (quando o painel não sustenta nem o sistema, o carregador para de carregar
+e a folga não se aplica):
+  VPCC = IN (desligado)          0.003 V
+  258k/100k (4,40 V)             0.204 V
+  261k/100k (4,44 V, KiCad)      0.241 V
+  274k/100k (4,60 V)             0.401 V
+  301k/100k (4,93 V, projeto)    0.733 V
+  324k/100k (5,22 V)             1.015 V
+
+LEITURA
+  * Resultado contra a intuição: DESLIGAR o VPCC dá MAIS corrente de carga. O MCP73871
+    é um carregador LINEAR: a corrente que entra do painel é a mesma que sai para a
+    bateria; a diferença de tensão vira calor no chip. Então o que importa é a CORRENTE
+    do painel, que é máxima perto do curto-circuito, não a potência. Segurar o painel no
+    ponto de máxima potência (4,9 V) só joga fora a sobra de tensão como calor. MPPT só
+    rende com conversor chaveado (que troca tensão por corrente).
+  * O preço de desligar: a entrada fica só 10 a 70 mV acima da bateria (tabela). Os
+    carregadores têm um comparador que desliga o chip quando a entrada se aproxima da
+    bateria; perto desse limiar o carregador pode ligar e desligar sem parar ('hiccup').
+    É para isso que o VPCC serve de fato: impedir o colapso da entrada, não maximizar potência.
+  * Escolha recomendada: o alvo MAIS BAIXO que ainda fica com folga acima da bateria
+    cheia (4,2 V): 258 k/100 k -> 4,40 V. Colhe mais que o 4,93 V de projeto em todas as
+    condições e mantém ~0,2 V de folga contra o hiccup. O limiar exato do comparador
+    de repouso deve ser conferido no datasheet do MCP73871 (não acessível daqui).
+  * No KiCad ficou 261 k/100 k (4,44 V), valor comercial da série E96: ver a média acima.
+    A folga mínima entre a entrada e a bateria, com esse divisor, está na tabela abaixo.
+  * Isso corrige a Seção 5.4.3 da monografia, que trata o VPCC como MPPT.

@@ -1,0 +1,29 @@
+==============================================================================
+CMRR EM 60 Hz  x  CAPACITANCIA DE ENTRADA  x  DESBALANCEAMENTO
+==============================================================================
+
+  Cin (pF)           0%           5%          15%          30%
+------------------------------------------------------------------------------
+         0        95.0        95.2        95.8        96.6
+         3        99.8        84.4        75.0        69.0
+         5       105.5        80.1        70.5        64.5
+         9       106.5        75.0        65.4        59.4
+        20        89.8        68.0        58.5        52.5
+
+(colunas = desbalanceamento de impedancia entre os dois eletrodos)
+
+LEITURA:
+  Com Cin = 0 (modelo do Cap. 4) o CMRR fica no valor de datasheet.
+  Com os 9 pF reais de modo comum e 30 % de desbalanceamento, o CMRR
+  em 60 Hz cai de 96,6 dB para 59,4 dB — 37 dB de perda, independentemente
+  do amplificador escolhido. Com 20 pF (cabo incluido) cai para 52,5 dB.
+
+  CONSEQUENCIA: a gaiola de Faraday NAO e dispensavel. A conclusao do
+  Cap. 4 de que 100 dB de CMRR a tornariam desnecessaria estava apoiada
+  num modelo sem capacitancia de entrada, e precisa ser corrigida.
+
+  O que realmente ajuda, em ordem de eficacia:
+    1. gaiola de Faraday (ataca a tensao de modo comum na origem)
+    2. casar as impedancias dos dois eletrodos
+    3. baixar a impedancia da fonte (eletrodo de gel/PEDOT:PSS)
+    4. guarda ativa nos cabos (anula a capacitancia de cabo, nao a do CI)

@@ -1,0 +1,38 @@
+==========================================================================================================================
+RANKING DOS MÉTODOS DE FILTRAGEM — qualidade (sinais simulados) × custo de CPU (emulador do ESP32-C3)
+==========================================================================================================================
+método                              instr./    CPU a   ruído  AP erro  AP pico  VP erro  atraso impulsos   nota  confere  
+                                    amostra   20 SPS   µVrms       µV        %       µV      ms   passam       c/ Python
+--------------------------------------------------------------------------------------------------------------------------
+C2 Hampel 7                             609  0.0076%   0.883     0.96     99.9     0.90     150        1   1.90      sim  ← fronteira
+C1 Hampel 5                             451  0.0056%   0.883     0.96     99.9     0.90     100        1   1.91      sim  ← fronteira
+C9 Hampel 7 + PB 2 Hz                   694  0.0087%   0.428    19.31    101.2     1.01     260        1   1.93      sim  
+C8 Hampel 5 + PB 2 Hz                   536  0.0067%   0.438    19.31    101.2     1.02     210        1   1.94      sim  
+C10 Hampel 7 + PB 2 Hz + dec 4          679  0.0085%   0.432    18.07    100.0     1.08     275        1   1.97      sim  
+M6 Hampel 5 + média móvel 4             505  0.0063%   0.468    20.41     99.4     1.10     180        1   2.07      sim  
+M7 Hampel 5 + média exp. 2 Hz           498  0.0062%   0.506    20.23     98.3     1.32     150        1   2.33      sim  
+C4 PB 5 Hz                              187  0.0023%   0.641     7.05    100.0     0.73      40       20   3.51      sim  ← fronteira
+C5 PB 3 Hz                              185  0.0023%   0.512    14.22    100.1     0.83      70       19   3.53      sim  ← fronteira
+C6 PB 2 Hz                              185  0.0023%   0.427    19.31    101.2     1.01     110       19   3.72      sim  ← fronteira
+M1 média móvel 4                        154  0.0019%   0.460    20.41     99.4     1.09      80       18   3.76      sim  ← fronteira
+C0 só o ADC                             101  0.0013%   0.911     0.98     99.9     0.91       0       20   3.84      sim  ← fronteira
+M5 FIR 21 coef. 2 Hz                    674  0.0084%   0.371    26.26    100.0     1.25     500       18   3.95      sim  
+M4 Butterworth 4ª 2 Hz                  257  0.0032%   0.417    25.13    103.4     1.33     210       18   4.05      sim  
+M3 média exponencial 2 Hz               147  0.0018%   0.505    20.23     98.3     1.32      50       20   4.23      sim  
+M2 média móvel 8                        154  0.0019%   0.328    46.22     97.4     2.53     185       18   5.59      sim  
+C7 PB 1 Hz                              186  0.0023%   0.308    47.51     99.8     2.58     240       18   5.64      sim  
+C11 C9 + PA 0,0005 Hz                   742  0.0093%   0.499    26.93    101.2   982.90     260        1 984.04      sim  
+
+Custos de referência (mesma medida):
+  laço vazio (referência)                  20 instruções por amostra
+  passa-baixa 2 Hz em float              1048 instruções por amostra
+  CRC-16 (4 bytes)                        358 instruções por amostra
+  linha CSV com printf                   4643 instruções por amostra
+  linha CSV sem printf                   3278 instruções por amostra
+
+Como ler:
+  instr./amostra = medido no emulador (µs virtuais / 8 ns). CPU a 20 SPS = instr × 20 / 160 MHz (1 ciclo/instrução;
+                   no chip real conte até 1,5×). Todas as cadeias custam menos de 0,02 % da CPU.
+  nota = ruído + erro_AP/50 + erro_VP + 0,1 × impulsos que passam (menor = melhor; pesos são escolha do autor).
+  fronteira = método que nenhum outro vence ao mesmo tempo em custo e em nota (fronteira de Pareto).
+  confere c/ Python = o C do ESP32 deu a mesma saída, bit a bit, que a referência em Python.

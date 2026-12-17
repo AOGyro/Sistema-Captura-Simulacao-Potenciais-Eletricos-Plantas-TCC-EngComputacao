@@ -1,0 +1,43 @@
+==============================================================================
+S5 — ISOLADOR DE I²C (ISO1540) ENTRE O ADS122C04 E O ESP32-C3
+==============================================================================
+1. MARGENS ESTÁTICAS NO LADO 1 (lado do conversor)
+   ISO1540: VOL1 = 0.57 V típ / 0.8 V máx; limiar de entrada baixo VILT1 >= 0.48 V
+   ADS122C04: VIL <= 0,3 × DVDD; VOL <= 0.4 V a 3 mA (≈ 133 Ω de saída)
+  DVDD do ADS  VIL máx ADS (V)  margem (VIL - VOL1 máx)          
+-----------------------------------------------------------------
+       3.32 V            0.996                  +196 mV        ok
+       3.00 V            0.900                  +100 mV  APERTADO
+       2.50 V            0.750                   -50 mV     FALHA
+   ADS -> ISO com pull-up de 4,7 kΩ: o ADS puxa 0.71 mA e fica em 94 mV,
+   abaixo do limiar de 480 mV do isolador: margem de 386 mV.
+
+2. RESISTOR DE PULL-UP DO LADO 1 (VA = 3,32 V)
+   O ISO1540 exige 0,5 a 3,5 mA no lado 1 -> R entre 0.79 k e 5.04 k (pior caso de VOL1).
+   Capacitância da linha: 7 pF (ISO) + 10 pF (ADS) + 5 pF (trilha) = 22 pF (limite do lado 1: 40 pF)
+  pull-up  I com VOL1 máx (mA)  0,5-3,5 mA?  I com R +1 % (mA)  subida 30-70 % (ns)  I²C 400 kHz (<300 ns)
+----------------------------------------------------------------------------------------------------------
+      1 k                 2.52           ok              2.495                   19                     ok
+    2.2 k                 1.15           ok              1.134                   41                     ok
+    4.7 k                 0.54           ok              0.531                   88                     ok
+     10 k                 0.25         FORA              0.250                  186                     ok
+   4,7 kΩ fica a só 6 % do limite de 0,5 mA. 2,2 kΩ dá folga dos dois lados
+   (1,15 mA, subida mais rápida) e custa ~0,8 mW a mais só enquanto a linha está baixa.
+
+3. ALTERNATIVAS
+                   isolador       SDA e SCL          lado 1: VOL1  barreira                        situação
+-----------------------------------------------------------------------------------------------------------
+        ISO1540DR (C179739)   bidirecionais           0,57-0,80 V     ~1 pF            escolhido (US$ 0,95)
+  ISO1541 (Tokmas C7589224)     SCL só 1->2                 igual     ~1 pF                     sem estoque
+             ADuM1250 (ADI)   bidirecionais  n/d (DS inacessível)       n/d                    não avaliado
+        optoacoplador PC817  1 sentido cada                     —     ~1 pF             lento demais p/ I²C
+    ISO7721 (digital comum)  1 sentido cada                     —     ~1 pF  SDA muda de sentido: não serve
+   A barreira de ~1 pF do ISO1540 fica em paralelo com os 20 pF do B0305S: não muda
+   a análise de isolação do capítulo 5.
+
+LEITURA
+  * Com DVDD = VA = 3,32 V o nível baixo do isolador passa, com ~0,2 V de margem.
+    Se o conversor fosse alimentado em 2,5 V, o I²C falharia: DVDD NÃO pode baixar.
+  * O pull-up de 4,7 kΩ do lado 1 está dentro da janela, mas perto do limite de
+    0,5 mA; 2,2 kΩ é mais seguro. O lado 2 (ESP32, 3,3 V) não tem essa restrição
+    (até 35 mA) e pode ficar com 4,7 kΩ.

@@ -1,0 +1,75 @@
+======================================================================================================================
+COMPARATIVO DE AMPLIFICADORES DE INSTRUMENTACAO — front-end PMI
+======================================================================================================================
+
+PARTE 1 — CATALOGO (valores de datasheet; 'n/d' = nao confirmado)
+----------------------------------------------------------------------------------------------------------------------
+               US$   estq      VS (V)   CMRR      en  0,1-10Hz        IB      SR       Iq           Zin
+               1un              unica     dB  nV/rHz      uVpp              V/us                       
+----------------------------------------------------------------------------------------------------------------------
+INA333        1.74   4307     1.8-5.5    100      50       1.0 200.00 pA    0.16    50 uA      100G||3p
+INA350CDS     0.40    399     1.8-5.5     95      36       3.2   0.65 pA    0.24   100 uA      100G||9p
+INA326        5.82    841     2.7-5.5    100      97       4.0   2.00 nA     n/d   2.4 mA          100G
+AD8237        7.25    156     1.8-5.5    106     n/d       n/d 650.00 pA    0.05   115 uA           n/d
+INA828        1.64   3269      4.5-36    110       7       n/d       n/d    1.20   650 uA     100G||10p
+INA821        2.05   9875      4.5-36    112       7       n/d 500.00 pA    2.00   650 uA      100G||7p
+
+GANHO, MODO COMUM E COMPONENTES EXTRAS
+----------------------------------------------------------------------------------------------------------------------
+  INA333      ganho: 1 a 1000 (Rg)            VCM: (V-)+0,1 a (V+)-0,1
+              extras: Rg (1 R) + buffer de REF (2 R + 1 C + 1 amp-op)
+              REF exige baixa impedancia: SIM (RIN = 300 k)   |   3,3 V: viavel
+              CMRR: min, DC-60 Hz, G=10 (110 tip)   |   fonte: SBOS514
+
+  INA350CDS   ganho: 30 ou 50 (fixo)          VCM: (V-)+0,1 a (V+)-1 para 95 dB
+              extras: nenhum Rg + buffer de REF (2 R + 1 C + 1 amp-op)
+              REF exige baixa impedancia: SIM (RIN = 60 k)   |   3,3 V: viavel
+              CMRR: tip na regiao alta (VCM<=V+-1); 62 min na faixa cheia   |   fonte: SBOSA05
+
+  INA326      ganho: <0,1 a >10000 (R1,R2)    VCM: rail-to-rail: (V-)-0,02 a (V+)+0,1
+              extras: R1 + R2 + 2 C de filtro; REF NAO exige buffer
+              REF exige baixa impedancia: NAO   |   3,3 V: viavel
+              CMRR: min (114 tip), entrada rail-to-rail   |   fonte: SBOS223
+
+  AD8237      ganho: 1 a 1000 (2 R)           VCM: rail-to-rail
+              extras: 2 R de ganho; REF aceita divisor resistivo direto
+              REF exige baixa impedancia: NAO   |   3,3 V: viavel
+              CMRR: tip (LCSC informa 140 dB em ganho alto)   |   fonte: parcial: pagina ADI + LCSC (PDF nao acessivel)
+
+  INA828      ganho: 1 a 1000 (Rg)            VCM: (V-)+2 a (V+)-2
+              extras: Rg + buffer de REF
+              REF exige baixa impedancia: SIM   |   3,3 V: INVIAVEL - alimentacao minima 4.5 V
+              CMRR: min, G=10   |   fonte: SBOS724
+
+  INA821      ganho: 1 a 10000 (Rg)           VCM: (V-)+2 a (V+)-2
+              extras: Rg + buffer de REF (RIN de 10 k exige buffer forte)
+              REF exige baixa impedancia: SIM (RIN = 10 k)   |   3,3 V: INVIAVEL - alimentacao minima 4.5 V
+              CMRR: min, G=10   |   fonte: SBOS823
+
+======================================================================================================================
+PARTE 2 — SIMULACAO no circuito real (Randles + 30 % de desbalanceamento
+           + 9 pF de capacitancia de entrada + acoplamento de rede)
+======================================================================================================================
+
+                G   offset RTI   CMRR 60Hz   ruido RTI   sat   observacao
+                          (mV)        (dB)     (uVrms)      
+----------------------------------------------------------------------------------------------------------------------
+INA333         11       13.261        59.4      0.7171   nao
+INA350CDS      30       10.027        59.4      0.7083   nao
+INA326         11       40.689        59.4      0.7658   nao
+AD8237         11       20.094        59.4      0.7171   nao
+INA828          —            —           —           —     —   NAO SIMULADO: alimentacao minima 4.5 V
+INA821          —            —           —           —     —   NAO SIMULADO: alimentacao minima 4.5 V
+
+PARTE 3 — O QUE ACONTECE SEM O BUFFER DE REF
+----------------------------------------------------------------------------------------------------------------------
+Divisor resistivo de 50 kohm ligado direto no pino REF, sem seguidor.
+A impedancia da fonte desbalanceia a rede interna do amplificador de
+diferenca; o CMRR resultante e limitado a ~1/(4*Rfonte/RIN).
+
+               com buffer    sem buffer     perda   componentes economizados
+----------------------------------------------------------------------------------------------------------------------
+INA333               59.4           0.1     -59.4   1 amp-op + 1 C
+INA350CDS            59.4         -14.1     -73.5   1 amp-op + 1 C
+INA326               59.4          59.4       0.0   nenhum (ja dispensa)
+AD8237               59.4          59.4       0.0   nenhum (ja dispensa)

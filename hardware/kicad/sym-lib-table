@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "PMI")(type "KiCad")(uri "${KIPRJMOD}/PMI.kicad_sym")(options "")(descr "Simbolos proprios do PMI: ADS122C04, B0305S, TLV70433"))
+)

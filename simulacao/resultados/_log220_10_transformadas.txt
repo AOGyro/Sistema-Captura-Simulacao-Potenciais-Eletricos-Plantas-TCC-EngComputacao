@@ -1,0 +1,89 @@
+Unsupported Ngspice version 46
+====================================================================================================
+OS EVENTOS NO DOMINIO DA FREQUENCIA
+====================================================================================================
+
+Espectro de cada evento isolado, calculado sobre o sinal que sai da
+cadeia analogica (nao sobre o ideal), com zero-padding de 8x.
+
+evento                        banda de -3 dB   mediana de energia    90 % abaixo de
+----------------------------------------------------------------------------------------------------
+Potencial de acao (AP)             0.1297 Hz            0.1068 Hz         0.4059 Hz
+Potencial de variacao (VP)         0.0042 Hz            0.0034 Hz         0.0145 Hz
+
+  O espectro do VP e cerca de duas ordens de grandeza mais baixo em
+  frequencia que o do AP. Nao ha sobreposicao apreciavel entre eles.
+
+====================================================================================================
+QUANTA ENERGIA DE CADA EVENTO O PASSA-ALTA REJEITA
+====================================================================================================
+A coluna 'energia removida' e a fracao da energia do evento que cai
+na banda de rejeicao do filtro — a leitura espectral do que o roteiro
+09 mediu no tempo.
+
+      corte    AP: energia removida    VP: energia removida       razao
+----------------------------------------------------------------------------------------------------
+   0.0005 Hz                  0.00 %                  6.30 %    10810.7x
+   0.0010 Hz                  0.06 %                 15.20 %      233.9x
+   0.0020 Hz                  0.79 %                 31.29 %       39.6x
+   0.0050 Hz                  2.52 %                 61.59 %       24.4x
+   0.0100 Hz                  5.47 %                 81.74 %       15.0x
+   0.0200 Hz                 11.26 %                 93.51 %        8.3x
+   0.0500 Hz                 27.33 %                 99.01 %        3.6x
+   0.1000 Hz                 48.08 %                 99.83 %        2.1x
+   0.2000 Hz                 71.59 %                 99.97 %        1.4x
+   0.5000 Hz                 92.34 %                100.00 %        1.1x
+
+  Em 0,1 Hz — corte usual na literatura de biopotenciais — o filtro
+  remove quase toda a energia do VP e ainda deixa passar boa parte do
+  AP. E a mesma conclusao do roteiro 09, agora pela via espectral.
+
+====================================================================================================
+PLANO TEMPO-ESCALA (WAVELET DE MORLET)
+====================================================================================================
+  registro composto de 180 s, 90 escalas de 0.0060 a 5.00 Hz
+  menor frequencia resolvivel em 180 s: 0.0056 Hz
+
+  Cada evento e medido em DUAS bandas separadas. Um mesmo evento pode
+  acender as duas: a virada de subida e sempre de banda larga, porque
+  uma descontinuidade na derivada tem energia em toda parte, enquanto
+  o corpo do evento fica na escala que lhe e propria.
+
+  A grandeza que separa os dois tipos NAO e a amplitude no plano — as
+  escalas tem pesos diferentes e compara-las diretamente nao significa
+  nada. E a DURACAO: por quanto tempo aquela banda permanece acesa.
+
+evento                           banda   freq. de pico    instante   duracao acima de 50 %
+----------------------------------------------------------------------------------------------------
+AP isolado (t = 30 s)           rapida       0.1233 Hz      30.9 s                 14.0 s
+                                 lenta       0.0060 Hz      45.0 s                 17.0 s
+trem de 3 APs (t = 60 s)        rapida       0.3830 Hz      62.8 s                 15.0 s
+                                 lenta       0.0138 Hz      80.0 s                 22.0 s
+VP (t = 100 s)                  rapida       0.1060 Hz     100.6 s                 13.1 s
+                                 lenta       0.0138 Hz     108.2 s                 77.0 s
+
+  LEITURA
+  ------------------------------------------------------------------------------------------------
+  Na banda rapida os tres eventos sao INDISTINGUIVEIS: todos ficam
+  acesos por 13 a 15 s. Faz sentido — o que a banda rapida enxerga e a
+  virada de subida, e as tres viradas sao igualmente abruptas.
+
+  A separacao so aparece na banda lenta. Ali o potencial de variacao
+  permanece aceso por 77 s, contra 17 a 22 s dos potenciais de acao —
+  entre tres e quatro vezes mais. Os APs registram alguma atividade
+  lenta (o espalhamento da propria borda, somado a oscilacao de
+  sistema do registro), mas ela nao persiste.
+
+  E isso que explica o resultado do roteiro 09. O passa-alta remove o
+  que persiste e preserva o que e abrupto. A borda de subida do VP
+  sobrevive ao filtro; a amplitude e a duracao — que sao as grandezas
+  fisiologicamente interpretaveis — nao sobrevivem.
+
+  RESSALVA. O VP tem energia mediana em 0,0034 Hz, abaixo dos 0,0056 Hz
+  que um registro de 180 s consegue resolver. A wavelet mostra a borda
+  do evento e o inicio do corpo, nao o seu centro espectral.
+  Caracterizar um potencial de variacao exige registros de dezenas de
+  minutos — o que reforca a necessidade de um instrumento autonomo, de
+  campo, e nao de bancada.
+
+gravado: 15_transformadas.txt, 15_cwt.npz, 15_espectro_{AP,VP}.csv

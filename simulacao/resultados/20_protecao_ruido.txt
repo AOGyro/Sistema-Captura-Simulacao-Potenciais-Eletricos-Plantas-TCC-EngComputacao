@@ -1,0 +1,20 @@
+======================================================================================
+RESISTORES DE PROTECAO DE ENTRADA: custo de ruido e de offset
+======================================================================================
+
+    R_prot     ruido RTI   x sem R   pico-a-pico    offset RTI   I falta 5 V
+                 (uVrms)                  (uVpp)          (mV)          (uA)
+--------------------------------------------------------------------------------------
+         0        0.7171     1.000         4.733        13.261           inf
+     100 k        0.7408     1.033         4.890        13.260          50.0
+     330 k        0.7927     1.105         5.232        13.260          15.2
+       1 M        0.9274     1.293         6.121        13.260           5.0
+     3.3 M        1.2867     1.794         8.492        13.260           1.5
+
+LEITURA
+  A densidade termica de 1 Mohm (129 nV/rtHz) soma-se em quadratura a
+  do eletrodo. O aumento integrado e o que a coluna 'x sem R' mostra.
+  O offset quase nao muda: a corrente de polarizacao e a mesma nos
+  dois ramos e os dois resistores sao iguais, entao a queda se cancela
+  no diferencial. O que resta vem do casamento (1 % de tolerancia daria
+  200 pA x 10 kohm = 2 uV, desprezivel).

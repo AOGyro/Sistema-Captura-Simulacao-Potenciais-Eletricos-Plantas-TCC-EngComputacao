@@ -1,0 +1,67 @@
+====================================================================================================
+ORCAMENTO DE IMPEDANCIA DAS MALHAS  —  front-end PMI
+====================================================================================================
+
+  Piso de ruido do sistema (RTI, 1 mHz-10 Hz) .... 0.717 uVrms
+  Orcamento adotado (10 % do piso) ............... 71.7 nV RTI
+
+  Como o ruido de terra chega ao sinal:
+
+  O ADC mede DIFERENCIALMENTE entre ADCIN e VREF, e os dois nascem do
+  mesmo terra analogico. Um deslocamento comum desse terra cancela — e
+  essa e a primeira linha de defesa, de graca.
+
+  O que NAO cancela: a queda no trecho de cobre que o retorno digital
+  divide com o caminho do ELETRODO DE REFERENCIA. Essa queda desloca o
+  potencial de modo comum da planta em relacao ao amplificador, e so o
+  CMRR a rejeita.
+
+    porta (a)  modo comum na planta -> dividido pelo CMRR efetivo de
+               59.4 dB (933x). E o CMRR REAL, limitado pelo eletrodo,
+               nao os 100 dB de catalogo.
+    porta (b)  pino de alimentacao -> dividido pelo PSRR de 100 dB (1e+05x)
+
+  A porta (a) domina, porque o CMRR efetivo e 40 dB pior que o PSRR.
+
+====================================================================================================
+IMPEDANCIA MAXIMA DO TRECHO DE TERRA COMPARTILHADO  (porta 'a')
+====================================================================================================
+agressor                          corrente         Z max   observacao
+----------------------------------------------------------------------------------------------------
+  Rejeicao efetiva medida em 1 Hz: 93.9 dB  (49521x)
+  (em 60 Hz a mesma cadeia rejeita so 59.4 dB — o CMRR
+   degradado pela capacitancia de entrada piora com a frequencia)
+
+ESP32-C3 Wi-Fi TX (pico)         350.000 mA    10.14 mohm   envelope da rajada cai NA BANDA se o no transmite a cada 0,1-1 s
+ADS122C04 AVDD (analogico)         0.510 mA  6962.00 mohm   degrau a cada conversao
+ADS122C04 DVDD (digital)           0.100 mA 35506.22 mohm   mais os picos de chaveamento do I2C
+Front-end analogico                0.250 mA 14202.49 mohm   INA333 + MCP6002, quase todo continuo
+
+O QUE O COBRE ENTREGA (1 oz = 35 um, a 20 C)
+----------------------------------------------------------------------------------------------------
+  resistencia de folha .......................... 0.491 mohm por quadrado
+  trilha estreita de 10 mm                        9.829 mohm
+  trilha larga de 10 mm                           2.457 mohm
+  plano, trecho de 10 x 10 mm                     0.491 mohm
+  plano, trecho de 30 x 20 mm                     0.737 mohm
+
+VEREDITO POR AGRESSOR
+----------------------------------------------------------------------------------------------------
+  ESP32-C3 Wi-Fi TX (pico)       OK ate 20.6 quadrados de plano
+  ADS122C04 AVDD (analogico)     OK ate 14166.9 quadrados de plano
+  ADS122C04 DVDD (digital)       OK ate 72251.0 quadrados de plano
+  Front-end analogico            OK ate 28900.4 quadrados de plano
+
+====================================================================================================
+SIMULACAO: quanto do ruido digital aparece no sinal
+====================================================================================================
+Rajada de Wi-Fi modelada pelo ENVELOPE a 1 Hz — e o envelope, nao a
+portadora de 2,4 GHz, que cai dentro da banda do instrumento.
+
+   Z compartilhado   erro RTI @1Hz   x o piso   equivalente em cobre
+----------------------------------------------------------------------------------------------------
+         0.0100 m            2.0 nV      0.00x   0,02 quadrado de plano
+         0.1000 m            1.7 nV      0.00x   0,2 quadrado de plano
+         1.0000 m            6.1 nV      0.01x   2 quadrados de plano
+        10.0000 m           70.7 nV      0.10x   trilha de 10 mm x 0,5 mm
+       100.0000 m          718.6 nV      1.00x   trilha longa e fina, ou conector ruim

@@ -1,0 +1,85 @@
+====================================================================================================
+PARASITAS DO CABO DE ELETRODO: comprimento -> R, L, C -> efeito no circuito
+====================================================================================================
+
+Valores por metro usados no modelo
+----------------------------------------------------------------------------------------------------
+  resistencia do condutor (7 x 0,16 mm, cobre) ..... 122.2 mohm/m
+  coaxial 50 ohm, v = 0,66c:  C = 101 pF/m   L = 253 nH/m
+  par solto (hipotese de ordem de grandeza): C terra 15 pF/m, C mutua 40 pF/m, L 1 uH/m
+  escada de 5 secoes RLC por condutor
+
+Referencia sem cabo: 
+
+  CMRR 60 Hz = 59.9 dB   erro de rede = 14778.0 uV RTI   banda antes do filtro = 3350 Hz
+
+CABO A — par solto, sem blindagem
+----------------------------------------------------------------------------------------------------
+ compr. (m)   R (ohm)   L (uH)   C (pF)   CMRR 60Hz    erro rede  x sem cabo      banda
+                                               (dB)     (uV RTI)                   (Hz)
+       0.10     0.012     0.10      1.5        58.6      17160.0        1.16       3162
+       0.25     0.031     0.25      3.8        56.9      20687.8        1.40       2512
+       0.50     0.061     0.50      7.5        54.6      26445.5        1.79       1884
+       1.00     0.122     1.00     15.0        51.4      37492.8        2.54       1189
+       2.00     0.244     2.00     30.0        47.2      57691.3        3.90        708
+       3.00     0.367     3.00     45.0        44.4      75422.6        5.10        473
+
+CABO B — coaxial, malha no terra
+----------------------------------------------------------------------------------------------------
+ compr. (m)   R (ohm)   L (uH)   C (pF)   CMRR 60Hz    erro rede  x sem cabo      banda
+                                               (dB)     (uV RTI)                   (Hz)
+       0.10     0.012     0.03     10.1        53.4      30361.2        2.05       3162
+       0.25     0.031     0.06     25.3        48.3      51601.0        3.49       2512
+       0.50     0.061     0.13     50.5        43.5      81393.6        5.51       1884
+       1.00     0.122     0.25    101.1        38.2     123497.9        8.36       1189
+       2.00     0.244     0.51    202.2        32.6     167004.9       11.30        668
+       3.00     0.367     0.76    303.2        29.3     187156.3       12.66        447
+
+CABO C — coaxial, malha na guarda
+----------------------------------------------------------------------------------------------------
+ compr. (m)   R (ohm)   L (uH)   C (pF)   CMRR 60Hz    erro rede  x sem cabo      banda
+                                               (dB)     (uV RTI)                   (Hz)
+       0.10     0.012     0.03     10.1        59.9      14779.0        1.00       2985
+       0.25     0.031     0.06     25.3        59.9      14780.4        1.00       2512
+       0.50     0.061     0.13     50.5        59.9      14782.9        1.00       1778
+       1.00     0.122     0.25    101.1        59.9      14787.7        1.00       1189
+       2.00     0.244     0.51    202.2        59.9      14797.5        1.00        668
+       3.00     0.367     0.76    303.2        59.9      14807.3        1.00        447
+
+CAPTACAO MAGNETICA DE 60 Hz PELO LACO DOS DOIS FIOS  (V = 2.pi.f.B.A)
+----------------------------------------------------------------------------------------------------
+ compr. (m)    afast. 10 mm    afast. 10 mm      trancado   eletrodos 30 cm
+                   B=0,2 uT          B=1 uT        B=1 uT            B=1 uT
+       0.10        0.075 uV        0.377 uV     0.0038 uV          11.31 uV
+       0.25        0.188 uV        0.942 uV     0.0094 uV          11.31 uV
+       0.50        0.377 uV        1.885 uV     0.0188 uV          11.31 uV
+       1.00        0.754 uV        3.770 uV     0.0377 uV          11.31 uV
+       2.00        1.508 uV        7.540 uV     0.0754 uV          11.31 uV
+       3.00        2.262 uV       11.310 uV     0.1131 uV          11.31 uV
+  (a ultima coluna e o laco que os fios fecham NA PLANTA, 30 cm x 10 cm;
+   independe do comprimento do cabo e nao e reduzido pelo trancamento)
+
+LEITURA
+----------------------------------------------------------------------------------------------------
+1. A resistencia e a indutancia do cabo nao pesam. Tres metros somam
+   0.37 ohm e no maximo 3 uH; diante de 1 Mohm de eletrodo, e em 60 Hz
+   (reatancia de 3 uH = 1,1 mohm), nao alteram nenhuma medida.
+   O erro absoluto em uV depende de a ilha estar isolada ou nao (Cap. 5);
+   aqui ela esta presa ao terra, o pior caso. Compare pela coluna 'x sem cabo'.
+2. Quem pesa e a CAPACITANCIA, pelo mesmo mecanismo do roteiro 04: ela
+   forma com a impedancia desbalanceada dos eletrodos dois divisores de
+   razoes diferentes e converte modo comum em diferencial.
+3. Coaxial com a malha no terra e o PIOR caso: 1 m -> 38.2 dB e
+   8.4x o erro sem cabo; 3 m -> 29.3 dB e 12.7x. A blindagem
+   aterrada protege do campo eletrico, mas multiplica a capacitancia.
+4. O par solto fica no meio: 1 m -> 51.4 dB, 3 m -> 44.4 dB.
+5. Coaxial com a malha na guarda anula a capacitancia do cabo: 1 m ->
+   59.9 dB e 3 m -> 59.9 dB, praticamente o valor sem cabo
+   (59.9 dB). E isso que justifica o canal de guarda.
+6. A banda nao e problema em nenhum caso: o polo do cabo com a
+   resistencia de 1 Mohm do eletrodo fica acima do corte de 10 Hz do
+   filtro anti-aliasing.
+7. A captacao magnetica pelo cabo e desprezivel (fracao de uV) se os
+   fios forem trancados. O laco que resta e o que os fios fecham na
+   propria planta, que nao depende do cabo — por isso o roteiro 01
+   injeta 30 uV diferenciais de 60 Hz, valor conservador.

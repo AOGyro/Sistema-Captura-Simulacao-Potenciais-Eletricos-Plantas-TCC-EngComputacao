@@ -1,0 +1,14 @@
+==========================================================================
+ANALISE .TRAN - RUIDOSO
+==========================================================================
+
+  Duracao                = 180 s @ 200 Hz (36000 amostras)
+  Ruido injetado         = sim (60 Hz + branco + 1/f + deriva)
+  Faixa de V(adc_in)     = 1.759482 .. 1.879450 V
+  Excursao RTI           = 10.906 mVpp
+  Sinal ideal da planta  = 9.640 mVpp
+  Erro RMS (cru vs ideal)= 650.62 uVrms  (apos remocao do DC)
+  Saturacao              = nao
+  SNR do sinal cru       = 12.19 dB
+
+  CSV para o front-end: resultados/04_tran_ruidoso.csv

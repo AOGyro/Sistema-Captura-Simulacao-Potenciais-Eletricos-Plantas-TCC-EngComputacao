@@ -1,0 +1,66 @@
+==============================================================================
+S4 — CONVERSOR ADS122C04 (SEM FILTRO RC; FILTRO FIR DO DATASHEET)
+==============================================================================
+PARTE A — SEM FILTRO RC ENTRE O INA333 E O ADC
+  Banda equivalente de ruído do filtro do ADC a 20 SPS: 13.75 Hz.
+   frequência  atenuação do INA (dB)  ruído rebatido RTI, sem RC (nV)  com o RC antigo
+--------------------------------------------------------------------------------------
+  1 × 256 kHz                  -18.2                           130.85         5.084 pV
+  2 × 256 kHz                  -24.1                            65.80         1.278 pV
+  3 × 256 kHz                  -27.7                            43.91         0.569 pV
+  4 × 256 kHz                  -30.2                            32.95         0.320 pV
+  5 × 256 kHz                  -32.1                            26.36         0.205 pV
+  Ruído dentro da banda (eletrodo + INA, 13.8 Hz): 750 nVrms.
+  Ruído rebatido somado (5 imagens): 158.6 nVrms -> aumento de 2.21 % no total.
+  Outras fontes de alta frequência e onde caem depois do rebatimento:
+    B0305S em 220 kHz -> 36 kHz; 2ª harmônica 440 kHz -> 72 kHz; chaveamento interno do
+    INA333 (350 kHz [DS]) -> 94 kHz. Todas caem muito fora da banda de 13 Hz e são
+    removidas pelo filtro digital; além disso a ondulação do B0305S chega à saída do INA
+    com nanovolts (blocos A6-A8).
+  Erro DC: sem o resistor de 16 kΩ, a corrente de entrada do ADC (1 nA) não produz mais
+  os 1,45 µV RTI de antes: a saída do INA333 tem ~10 Ω.
+
+PARTE B — CINCO CONVERSORES COM O MESMO SINAL (180 s; sem filtro RC)
+                   conversor  ruído ADC RTI (nV)  LSB RTI (nV)  60 Hz (dB)  offset+sinal  ruído no repouso (µV)  erro vs ideal (µVrms)   US$
+--------------------------------------------------------------------------------------------------------------------------------------------
+   ADS122C04 (PGA 4, 20 SPS)                 114          5.55         -85            ok                   0.75                   0.80  8,06
+     ADS1220 (PGA 4, 20 SPS)                 105          5.55         -85            ok                   0.75                   0.79  2,46
+  ADS1115 (±0,512 V, 32 SPS)                1420       1420.45         -16            ok                   3.41                   3.48  1,50
+   HX711 (ganho 128, 10 SPS)                   5          0.14         -27        SATURA                 281.71                2035.43  0,52
+            ESP32-C3 interno               55487      55486.51         -55            ok                  21.08                  60.86     0
+  '60 Hz' = pior atenuação do filtro DIGITAL entre 59,9 e 60,1 Hz com o relógio do
+  conversor no limite (±2 % ADS; ±10 % ADS1115). Para o ADS122C04 é o do FIR substituto;
+  o número de catálogo a usar é o mínimo garantido: 80 dB (típ. 88 dB).
+  Resíduo de 60 Hz na leitura, pior caso do DS: 54.8 µVpk × -80 dB = 5.5 nVpk RTI (piso de ruído: 717 nVrms).
+  HX711: fundo de escala de ±12,9 mV — o offset do eletrodo (73 mV depois do INA) estoura.
+
+PARTE C — GANHO DO PGA DO ADS122C04 (20 SPS)
+  Precisa caber: |offset| do pior eletrodo (25,7 mV, Monte Carlo do S2) + 15 mV de sinal,
+  vezes G = 11  ->  0,448 V na entrada do ADC.
+  PGA  fundo de escala   0,448 V  ruído ADC RTI (nVrms)  aumento do piso
+------------------------------------------------------------------------
+    1         ±2048 mV      cabe                    464           19.1 %
+    2         ±1024 mV      cabe                    226            4.9 %
+    4          ±512 mV      cabe                    114            1.2 %
+    8          ±256 mV  NÃO cabe                     58            0.3 %
+   16          ±128 mV  NÃO cabe                     37            0.1 %
+  Escolha: PGA = 4 (maior ganho que comporta o pior eletrodo; +1,2 % de ruído).
+
+PARTE D — BANDA E REQUISITO R6 (10 Hz)
+  Banda de -3 dB a 20 SPS: 13.1 Hz [DS Tabela 12]; FIR substituto: 13.1 Hz.
+  Atenuação a 10 Hz: -1.74 dB.
+  R6 (banda de 10 Hz) é ATENDIDO a 20 SPS. A conclusão anterior (5,2 Hz, 'R6 não
+  atendido') vinha de supor um SINC³ e foi corrigida com a Tabela 12 do datasheet.
+  Taxas maiores (45 SPS: 20,0 Hz; 90 SPS: 39,6 Hz) perdem a rejeição especificada de
+  50/60 Hz, que só existe a 20 SPS: não há motivo para usá-las.
+
+LEITURA
+  * Tirar o RC custa 2.2 % de ruído: é o ruído branco (eletrodo + INA) que fica
+    perto de 256 kHz e é rebatido para a banda; a banda do INA333 (~32 kHz) atenua 18 dB
+    na primeira imagem. As fontes com frequência definida (B0305S, chaveamento do INA)
+    caem fora da banda depois do rebatimento. Some o erro DC do resistor, e a rejeição
+    de 60 Hz fica toda com o filtro do ADC (>= 80 dB garantidos).
+  * ADS122C04 e ADS1220 empatam (mesmo núcleo); o ADS122C04 fica pelo I²C (2 canais
+    de isolação em vez de 4 — bloco S5).
+  * ADS1115, ESP32 e HX711 perdem: degrau grosso, 60 Hz mal rejeitado ou fundo de escala
+    pequeno demais para o offset do eletrodo.

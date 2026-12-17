@@ -1,0 +1,95 @@
+Unsupported Ngspice version 46
+====================================================================================================
+CONFIGURACAO SIMPLIFICADA: BATERIA + LDO, SEM ISOLACAO E SEM SOLAR
+====================================================================================================
+
+PARTE 1 — MODO COMUM DA REDE: a bateria substitui o isolador?
+----------------------------------------------------------------------------------------------------
+A ilha deixa de ser presa a terra pela barreira do conversor isolado e
+passa a ser presa apenas pelo acoplamento parasita da placa. Quanto
+MENOR esse acoplamento, mais o circuito acompanha a planta.
+
+situacao                                    C p/ terra     CMRR   V_CM ilha    erro RTI    em 220 V
+                                                           (dB)      (mV/V)      (uV/V)    (uV RTI)
+----------------------------------------------------------------------------------------------------
+Isolado (Cap. 5), carregador ligado              20 pF     45.9        2.55        0.32        69.7
+SO BATERIA, placa nua sobre bancada              30 pF     45.5        3.33        0.46       101.3
+SO BATERIA, em caixa plastica no campo          100 pF     47.6        9.02        1.43       315.6
+SO BATERIA, apoiado em superficie aterrada      500 pF     54.7       34.02        5.61      1233.7
+Carregador ou USB LIGADO (sem isolacao)          curto     59.4       69.53       11.55      2541.2
+
+  LEITURA
+  ------------------------------------------------------------------------------------------------
+  Isolado, com carregador ......     69.7 uV RTI
+  So bateria, caixa plastica ...    315.6 uV RTI   (4.5x o isolado)
+  Carregador/USB ligado ........   2541.2 uV RTI   (36x o isolado)
+
+  A previsao do autor se confirma PARA O USO EM BATERIA, e o mecanismo
+  e o que se antecipou: sem carregador, o circuito flutua e a bateria
+  cumpre o papel do isolador. O que NAO se pode fazer e ligar o
+  carregador ou o USB sem isolacao — ai a vantagem desaparece de vez.
+
+====================================================================================================
+PARTE 2 — RUIDO DE TERRA DO RADIO, agora compartilhando o mesmo cobre
+====================================================================================================
+Sem isolacao, o retorno do LoRa passa pelo mesmo plano que a referencia
+analogica. Mede-se o erro que isso injeta, em funcao da impedancia do
+trecho compartilhado.
+
+  Rejeicao efetiva medida em 1 Hz: 94.2 dB
+
+   Z compartilhado          equivalente em cobre     erro RTI   x o piso
+----------------------------------------------------------------------------------------------------
+           0.10 m 0,2 quadrado de plano de 1 oz        1.9 nV      0.00x
+           1.00 m          2 quadrados de plano        1.9 nV      0.00x
+          10.00 m      trilha de 10 mm x 0,5 mm       23.4 nV      0.03x
+          50.00 m           trilha longa e fina      122.1 nV      0.17x
+
+  Impedancia maxima do trecho compartilhado, para o LoRa caber no
+  orcamento de 71.7 nV: 30.63 mohm
+  Um plano de 1 oz entrega 0,491 mohm por quadrado, ou seja 62 quadrados de folga.
+
+====================================================================================================
+PARTE 3 — VEREDITO
+====================================================================================================
+
+  A simplificacao e defensavel, COM UMA CONDICAO EXPLICITA.
+
+  A favor:
+    1. Em bateria e sem carregador, o circuito flutua e o erro de rede
+       fica em 315.6 uV RTI, contra 69.7 uV do arranjo
+       isolado. Sao 4.5x pior, e nao 36x.
+    2. O retorno do LoRa cabe com folga num plano continuo: sao
+       62 quadrados de margem.
+    3. Some o consumo de repouso de 14 mA do conversor isolado, que era
+       21 vezes o da ilha analogica que ele protegia.
+    4. A lista de materiais perde quatro circuitos integrados.
+
+  Contra, e nao e pouco:
+    1. Ligar o carregador ou o USB leva o erro a 2541 uV RTI.
+       O no passa a NAO PODER ser carregado enquanto mede.
+    2. Perde-se a protecao contra laco de terra em bancada, que e
+       exatamente a situacao de calibracao e de depuracao.
+
+  UMA PRECISAO NECESSARIA sobre o piso de ruido.
+  ------------------------------------------------------------------------------------------------
+  A previsao do autor esta correta quanto ao RUIDO: o eletrodo continua
+  dominante, com piso de 0.717 uVrms, e o ruido de terra do radio
+  contribui no maximo 17 % dele mesmo com trilha ruim.
+
+  Mas seria erro dizer que o erro de rede tambem 'fica dentro do
+  aceitavel por ser pequeno'. Ele NAO e pequeno: 316 uV RTI sao
+  440 vezes o piso de ruido.
+
+  O que o torna tolerave nao e a amplitude, e a NATUREZA: trata-se de um
+  tom deterministico em 60 Hz e seus harmonicos, nao de ruido aleatorio.
+  O filtro SINC3 do ADS122C04, operando a 20 amostras por segundo,
+  apresenta nulos em todos os multiplos de 20 Hz — e portanto em 60,
+  120 e 180 Hz. O tom e anulado dentro do proprio conversor, antes de
+  chegar a banda de medicao de 0,001 a 10 Hz.
+
+  A conclusao, portanto, depende de o agressor ser mesmo so a rede. Se
+  houver modulacao ou intermitencia que traga energia para baixo de
+  10 Hz, o SINC3 nao a remove, e ai os 182 uV passam a contar.
+
+gravado: 16_sem_isolacao.txt

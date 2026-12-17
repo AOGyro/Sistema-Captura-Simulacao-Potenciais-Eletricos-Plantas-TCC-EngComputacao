@@ -1,0 +1,10 @@
+==========================================================================
+ANALISE .AC - GANHO, BANDA E CMRR
+==========================================================================
+
+  Ganho diferencial DC      = 20.83 dB  (11.0 V/V)
+  Frequencia de corte -3 dB = 10.000 Hz   (alvo: ~10.0 Hz)
+  Ganho diferencial @ 60 Hz = 4.65 dB   (atenuacao do anti-aliasing)
+  CMRR @ 60 Hz              = 100.0 dB  (alvo R4: >= 100 dB)
+
+  CSV completo: resultados/02_ac.csv (141 pontos)

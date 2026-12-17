@@ -1,0 +1,49 @@
+=== bench_cpu: custo de CPU dos filtros do nó PMI (ESP32-C3) ===
+CPU a 80 MHz, 1199 amostras de teste x 20 repetições
+laço vazio (referência)               25.7 ciclos/amostra    0.161 us/amostra  (sem verificação)
+CPU;laço vazio (referência);25.7;0.1608;-1
+C0 só o ADC                           128.7 ciclos/amostra    0.804 us/amostra  confere com Python: SIM
+CPU;C0 só o ADC;128.7;0.8044;1
+C1 Hampel 5                            577.7 ciclos/amostra    3.611 us/amostra  confere com Python: SIM
+CPU;C1 Hampel 5;577.7;3.6108;1
+C2 Hampel 7                            780.0 ciclos/amostra    4.875 us/amostra  confere com Python: SIM
+CPU;C2 Hampel 7;780.0;4.8748;1
+C4 PB 5 Hz                             238.9 ciclos/amostra    1.493 us/amostra  confere com Python: SIM
+CPU;C4 PB 5 Hz;238.9;1.4932;1
+C5 PB 3 Hz                             237.4 ciclos/amostra    1.484 us/amostra  confere com Python: SIM
+CPU;C5 PB 3 Hz;237.4;1.4839;1
+C6 PB 2 Hz                             237.4 ciclos/amostra    1.484 us/amostra  confere com Python: SIM
+CPU;C6 PB 2 Hz;237.4;1.4838;1
+C7 PB 1 Hz                             237.5 ciclos/amostra    1.484 us/amostra  confere com Python: SIM
+CPU;C7 PB 1 Hz;237.5;1.4842;1
+C8 Hampel 5 + PB 2 Hz                  686.5 ciclos/amostra    4.290 us/amostra  confere com Python: SIM
+CPU;C8 Hampel 5 + PB 2 Hz;686.5;4.2904;1
+C9 Hampel 7 + PB 2 Hz                  888.7 ciclos/amostra    5.554 us/amostra  confere com Python: SIM
+CPU;C9 Hampel 7 + PB 2 Hz;888.7;5.5541;1
+C10 Hampel 7 + PB 2 Hz + dec 4         869.4 ciclos/amostra    5.434 us/amostra  confere com Python: SIM
+CPU;C10 Hampel 7 + PB 2 Hz + dec 4;869.4;5.4338;1
+C11 C9 + PA 0,0005 Hz                  950.3 ciclos/amostra    5.940 us/amostra  confere com Python: SIM
+CPU;C11 C9 + PA 0,0005 Hz;950.3;5.9395;1
+M1 média móvel 4                     196.9 ciclos/amostra    1.231 us/amostra  confere com Python: SIM
+CPU;M1 média móvel 4;196.9;1.2306;1
+M2 média móvel 8                     196.9 ciclos/amostra    1.231 us/amostra  confere com Python: SIM
+CPU;M2 média móvel 8;196.9;1.2308;1
+M3 média exponencial 2 Hz             188.3 ciclos/amostra    1.177 us/amostra  confere com Python: SIM
+CPU;M3 média exponencial 2 Hz;188.3;1.1768;1
+M4 Butterworth 4ª 2 Hz                329.5 ciclos/amostra    2.059 us/amostra  confere com Python: SIM
+CPU;M4 Butterworth 4ª 2 Hz;329.5;2.0590;1
+M5 FIR 21 coef. 2 Hz                   862.4 ciclos/amostra    5.390 us/amostra  confere com Python: SIM
+CPU;M5 FIR 21 coef. 2 Hz;862.4;5.3903;1
+M6 Hampel 5 + média móvel 4          645.9 ciclos/amostra    4.037 us/amostra  confere com Python: SIM
+CPU;M6 Hampel 5 + média móvel 4;645.9;4.0371;1
+M7 Hampel 5 + média exp. 2 Hz         637.3 ciclos/amostra    3.983 us/amostra  confere com Python: SIM
+CPU;M7 Hampel 5 + média exp. 2 Hz;637.3;3.9832;1
+passa-baixa 2 Hz em float             1342.0 ciclos/amostra    8.388 us/amostra  (sem verificação)
+CPU;passa-baixa 2 Hz em float;1342.0;8.3876;-1
+CRC-16 (4 bytes)                       457.7 ciclos/amostra    2.860 us/amostra  (sem verificação)
+CPU;CRC-16 (4 bytes);457.7;2.8603;-1
+linha CSV com printf                  5942.6 ciclos/amostra   37.141 us/amostra  (sem verificação)
+CPU;linha CSV com printf;5942.6;37.1412;-1
+linha CSV sem printf                  4195.5 ciclos/amostra   26.222 us/amostra  (sem verificação)
+CPU;linha CSV sem printf;4195.5;26.2216;-1
+=== fim ===

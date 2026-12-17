@@ -1,0 +1,83 @@
+==============================================================================
+S3 — VREF E ACIONAMENTO DO ELETRODO DE REFERÊNCIA
+==============================================================================
+VA = 3.32 V; INA333 com G = 11 e RG dividido (2 × 5.00 kΩ).
+MCP6002 com modelo OFICIAL da Microchip; demais amp-ops por datasheet.
+
+PARTE A — SEGUIDOR DE VREF (divisor 100 k/100 k + Cd 1 µF + amp-op)
+   amp-op        modelo  erro VREF (mV)  ruído VREF (µVrms)  ruído da medida RTI (µVrms)
+----------------------------------------------------------------------------------------
+  MCP6002  oficial (DC)           -0.64                0.11                       0.7271
+  TLV9002     datasheet           -1.60                0.11                       0.7271
+  OPA2333     datasheet           -0.02                0.18                       0.7271
+   LMV358     datasheet          -19.50                0.16                       0.7271
+  O ruído de VREF entra igual no pino REF do INA e na entrada AIN1 do ADC, e o ADC
+  mede a DIFERENÇA: por isso ele quase some da medida (compare as duas últimas colunas).
+  O erro DC de VREF também se cancela na diferença; só desloca a folga da saída.
+
+  Estabilidade do MCP6002 (modelo oficial) com capacitor em VREF — degrau de 10 mV:
+  C em VREF  R de isolação  sobressinal
+---------------------------------------
+          —            0 Ω        0.0 %
+      10 nF            0 Ω       73.7 %
+     100 nF            0 Ω       90.1 %
+    1000 nF            0 Ω       56.4 %
+     100 nF          100 Ω        7.3 %
+    1000 nF          100 Ω        0.9 %
+  Sobressinal acima de ~30 % indica margem de fase baixa (oscilação amortecida);
+  o jeito clássico de resolver é o resistor de isolação entre o amp-op e o capacitor.
+
+PARTE B — ACIONAMENTO DO ELETRODO DE REFERÊNCIA (RLD) EM MALHA FECHADA
+  Ilha analógica com terra comum à terra (pior caso); rede de 220 V.
+  'excursão' = amplitude que o U2B precisaria entregar; ele só tem ±1,6 V em torno de VREF.
+  'modo comum' = amplitude de 60 Hz nas entradas do INA333, cuja faixa é 0,1 a 3,2 V.
+  SEM gaiola (20 pF da rede à planta):
+                                  variante  erro rede µVpk RTI  modo comum Vpk                 excursão Vpk          pior pico vs passivo
+-----------------------------------------------------------------------------------------------------------------------------------------
+           sem RLD (passivo, 10 MΩ a VREF)             45850.4          19.914  FORA DA FAIXA             —       —                     —
+  RLD de projeto: Rf 1 M, Cf 1,5 n, R3 1 M              6478.2           2.813  FORA DA FAIXA         23.92  SATURA      +5.8 dB @ 335 Hz
+                                RLD sem Cf              5476.6           2.378  FORA DA FAIXA         23.20  SATURA     +0.6 dB @ 4732 Hz
+           RLD Cf 150 p (polo em 1,06 kHz)              5502.8           2.390  FORA DA FAIXA         23.27  SATURA     +3.3 dB @ 1189 Hz
+             RLD Cf 15 n (polo em 10,6 Hz)             35901.9          15.580  FORA DA FAIXA         26.65  SATURA      +3.4 dB @ 119 Hz
+         RLD ganho 100 (Rf 10 M, Cf 150 p)               690.9           0.300             ok         25.46  SATURA     +20.3 dB @ 944 Hz
+                        RLD com R3 = 100 k              5934.3           2.577  FORA DA FAIXA         21.91  SATURA      +5.8 dB @ 355 Hz
+
+  COM gaiola (0.2 pF da rede à planta):
+                                  variante  erro rede µVpk RTI  modo comum Vpk      excursão Vpk        pior pico vs passivo
+----------------------------------------------------------------------------------------------------------------------------
+           sem RLD (passivo, 10 MΩ a VREF)               473.2           0.206  ok             —     —                     —
+  RLD de projeto: Rf 1 M, Cf 1,5 n, R3 1 M                64.6           0.028  ok          0.24  cabe      +5.9 dB @ 376 Hz
+                                RLD sem Cf                54.8           0.024  ok          0.23  cabe     +0.7 dB @ 5012 Hz
+           RLD Cf 150 p (polo em 1,06 kHz)                55.0           0.024  ok          0.23  cabe     +3.5 dB @ 1259 Hz
+             RLD Cf 15 n (polo em 10,6 Hz)               348.0           0.151  ok          0.26  cabe      +3.3 dB @ 126 Hz
+         RLD ganho 100 (Rf 10 M, Cf 150 p)                 6.9           0.003  ok          0.25  cabe    +20.0 dB @ 1000 Hz
+                        RLD com R3 = 100 k                59.1           0.026  ok          0.22  cabe      +5.8 dB @ 376 Hz
+
+LEITURA
+  * Sem gaiola e com a ilha no terra, a rede de 220 V põe 19.9 V de pico de modo
+    comum nas entradas: muito além da faixa do INA333. O modelo linear ainda devolve um
+    número, mas o circuito real satura. O RLD de projeto precisaria entregar 24 V —
+    impossível com 3,3 V. Sem gaiola, nem RLD resolve: a gaiola é pré-requisito.
+  * Com gaiola: erro 473.2 µVpk sem RLD e 64.6 µVpk com o RLD de projeto
+    (17.3 dB), com o amp-op usando só 238 mV de excursão.
+  * O Cf de 1,5 nF, pensado para estabilizar, CRIA um pico de +5.9 dB perto de
+    376 Hz: o polo dele (106 Hz) se soma ao polo do eletrodo de referência com
+    a capacitância da planta (~120 Hz) e o laço fica com dois polos próximos. Sem Cf o
+    pico cai para menos de 1 dB e o erro de rede ainda diminui; Cf de 150 pF fica no meio.
+    Ganho 100 reduz muito o erro, mas com pico de +20 dB: margem de fase pequena demais.
+
+  Sensibilidade à capacitância planta-terra (hipótese de 100 pF), com gaiola:
+  C planta-terra                 RLD  erro passivo µVpk  erro com RLD µVpk          pior pico
+---------------------------------------------------------------------------------------------
+           30 pF  projeto (Cf 1,5 n)              517.0               63.7   +5.6 dB @ 531 Hz
+           30 pF            Cf 150 p              517.0               55.0  +4.7 dB @ 1679 Hz
+           30 pF              sem Cf              517.0               54.8  +0.9 dB @ 8913 Hz
+          100 pF  projeto (Cf 1,5 n)              473.2               64.6   +5.9 dB @ 376 Hz
+          100 pF            Cf 150 p              473.2               55.0  +3.5 dB @ 1259 Hz
+          100 pF              sem Cf              473.2               54.8  +0.7 dB @ 5012 Hz
+          500 pF  projeto (Cf 1,5 n)              237.2               68.5   +4.4 dB @ 200 Hz
+          500 pF            Cf 150 p              237.2               54.4   +1.4 dB @ 750 Hz
+          500 pF              sem Cf              237.2               53.8  +0.3 dB @ 2818 Hz
+  Recomendação: montar o RLD SEM Cf, deixando o espaço de Cf na placa (não montado)
+  para ajuste em bancada: o cabo real soma capacitância que este modelo não tem. Em
+  qualquer das três capacitâncias de planta testadas, 'sem Cf' teve pico abaixo de 1 dB.

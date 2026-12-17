@@ -1,0 +1,83 @@
+Unsupported Ngspice version 46
+C:\Users\conne\OneDrive\Documentos\Tcc\03_Simulacao\scripts\01_frontend_pmi.py:199: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  v_out = float(op.nodes["adc_in"])
+C:\Users\conne\OneDrive\Documentos\Tcc\03_Simulacao\scripts\01_frontend_pmi.py:200: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  v_e1, v_e2 = float(op.nodes["e1"]), float(op.nodes["e2"])
+==========================================================================
+ANALISE .OP - PONTO DE OPERACAO E ERRO DE OFFSET
+==========================================================================
+
+--- PMI-Hi (com buffers LMP7721) ---
+  V(e1)        =  1654.9868 mV
+  V(e2)        =  1644.9841 mV
+  V(adc_in)    =   1.759570 V   (referencia = 1.65 V)
+  Offset RTO   =   109.5702 mV
+  Offset RTI   =    9960.92 uV
+  Margem p/ trilho: 1540.4 mV
+
+--- PMI-Lo (INA333 direto no eletrodo) ---
+  V(e1)        =  1639.6372 mV
+  V(e2)        =  1626.3351 mV
+  V(adc_in)    =   1.795866 V   (referencia = 1.65 V)
+  Offset RTO   =   145.8655 mV
+  Offset RTI   =   13260.50 uV
+  Margem p/ trilho: 1504.1 mV
+
+==========================================================================
+ANALISE .AC - GANHO, BANDA E CMRR
+==========================================================================
+
+  Ganho diferencial DC      = 20.83 dB  (11.0 V/V)
+  Frequencia de corte -3 dB = 10.000 Hz   (alvo: ~10.0 Hz)
+  Ganho diferencial @ 60 Hz = 4.65 dB   (atenuacao do anti-aliasing)
+  CMRR @ 60 Hz              = 100.0 dB  (alvo R4: >= 100 dB)
+
+  CSV completo: resultados/02_ac.csv (141 pontos)
+==========================================================================
+ANALISE .NOISE - RUIDO REFERIDO A ENTRADA
+==========================================================================
+
+  Densidade RTI @ ~1 Hz            = 196.43 nV/sqrt(Hz)
+
+  Banda util 1 mHz - 10 Hz:
+    PMI-Hi (com buffers LMP7721)   = 0.7177 uVrms  ->  4.7369 uVpp (6,6 sigma)
+    PMI-Lo (INA333 direto)         = 0.7171 uVrms  ->  4.7330 uVpp
+    Ruido na saida (RTO), PMI-Hi   = 7.01 uVrms
+
+  Alvo R5 (<= 1 uVpp RTI): PMI-Hi NAO ATENDE
+
+  Nota metodologica: o .NOISE do ngspice contabiliza o ruido termico
+  dos resistores - inclusive os resistores equivalentes que modelam
+  o en dos amplificadores e a resistencia real da interface
+  eletrodo-tecido (Rs + Rct), que e a maior fonte do sistema.
+  A componente 1/f e avaliada no dominio do tempo (.TRAN + TRNOISE).
+
+  CSV: resultados/03_noise.csv (18 bandas)
+==========================================================================
+ANALISE .TRAN - RUIDOSO
+==========================================================================
+
+  Duracao                = 180 s @ 200 Hz (36000 amostras)
+  Ruido injetado         = sim (60 Hz + branco + 1/f + deriva)
+  Faixa de V(adc_in)     = 1.759482 .. 1.879450 V
+  Excursao RTI           = 10.906 mVpp
+  Sinal ideal da planta  = 9.640 mVpp
+  Erro RMS (cru vs ideal)= 650.62 uVrms  (apos remocao do DC)
+  Saturacao              = nao
+  SNR do sinal cru       = 12.19 dB
+
+  CSV para o front-end: resultados/04_tran_ruidoso.csv
+==========================================================================
+ANALISE .TRAN - LIMPO
+==========================================================================
+
+  Duracao                = 180 s @ 200 Hz (36000 amostras)
+  Ruido injetado         = nao
+  Faixa de V(adc_in)     = 1.759204 .. 1.866010 V
+  Excursao RTI           = 9.710 mVpp
+  Sinal ideal da planta  = 9.640 mVpp
+  Erro RMS (cru vs ideal)= 30.29 uVrms  (apos remocao do DC)
+  Saturacao              = nao
+  SNR do sinal cru       = 38.83 dB
+
+  CSV para o front-end: resultados/04_tran_limpo.csv

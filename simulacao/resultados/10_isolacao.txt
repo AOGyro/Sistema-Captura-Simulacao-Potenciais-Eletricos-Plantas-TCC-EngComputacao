@@ -1,0 +1,62 @@
+================================================================================================
+ISOLACAO GALVANICA — o que ela compra, e o que nao compra
+================================================================================================
+
+PARTE 1 — RUIDO DE TERRA: trocar o radio ja resolve?
+------------------------------------------------------------------------------------------------
+Limite do trecho de cobre compartilhado, para o ruido ficar dentro do
+orcamento de 71.7 nV RTI. Rejeicao efetiva em 1 Hz: 93,9 dB
+(medida no roteiro 06).
+
+radio                                       pico       Z max   veredito com plano de 10 mm
+------------------------------------------------------------------------------------------------
+ESP32-C3 Wi-Fi 802.11b @20,5 dBm           350 mA     10.15 mohm   OK, 21 quadrados de folga
+ESP32-C3 Wi-Fi 802.11g @18 dBm             295 mA     12.04 mohm   OK, 25 quadrados de folga
+SX1276 LoRa @20 dBm (PA_BOOST)             120 mA     29.60 mohm   OK, 60 quadrados de folga
+SX1276 LoRa em recepcao                     12 mA    296.03 mohm   OK, 603 quadrados de folga
+
+  Trocar Wi-Fi por LoRa ja tira o problema do caminho critico: 120 mA
+  contra 350 mA e quase o triplo de folga. A isolacao NAO e necessaria
+  para resolver o ruido de terra — ela resolve outra coisa.
+
+================================================================================================
+PARTE 2 — MODO COMUM DA REDE: a ilha analogica flutua mesmo?
+================================================================================================
+A rede entra por 20 pF no corpo da planta. A ilha analogica esta presa
+a terra pela capacitancia da BARREIRA. Quem manda e a razao entre as duas.
+
+barreira                                  C_iso   Xc em 60 Hz     CMRR   V_CM ilha     ERRO RTI
+                                                 vs Rrefe 10M     (dB)      (mV/V)  (uV/V rede)
+------------------------------------------------------------------------------------------------
+sem isolacao (terra comum)                    —         curto     59.4       69.53        11.55
+B0305S-1WR3 (datasheet Mornsun)           20 pF      133 Mohm     45.9        2.55         0.32
+hipotetico de 10 pF                       10 pF      265 Mohm     47.7        1.85         0.17
+so ISO1541, alimentacao comum              2 pF     1326 Mohm     53.6        1.42         0.06
+
+LEITURA
+------------------------------------------------------------------------------------------------
+  Cuidado com o CMRR isolado: ele PIORA ao isolar (59 -> 46 dB), porque
+  com a ilha flutuando a capacitancia de entrada ve outra rede. Mas o
+  CMRR sozinho engana — o que conta e o ERRO que sobra, e esse cai por
+  um fator de 25 entre nao isolar e isolar com barreira de 2 pF.
+
+  A razao e que o V_CM despenca: a ilha passa a acompanhar a planta em
+  vez de ficar presa a terra. Quanto MENOR a capacitancia da barreira
+  em relacao a Rrefe, mais ela acompanha.
+
+  A capacitancia da barreira e, portanto, um parametro de PROJETO. Vale
+  procurar um modulo que a ESPECIFIQUE e escolher pelo menor valor —
+  e desconfiar dos que nao especificam.
+
+PARTE 3 — O QUE A ISOLACAO REALMENTE COMPRA
+------------------------------------------------------------------------------------------------
+  1. Rompe o laco de terra quando o lado digital toca qualquer coisa
+     aterrada: carregador, notebook, fonte de bancada. Sem isolacao,
+     esse laco poe o terra da rede em serie com o eletrodo.
+  2. Seguranca: a planta e os eletrodos ficam sem caminho para a rede.
+  3. Deixa o lado digital livre para chavear como quiser — o radio, o
+     carregador e o conversor param de ser problema analogico.
+
+  O que ela NAO compra sozinha: rejeicao de modo comum da rede. Isso
+  continua sendo trabalho do CMRR, do casamento dos eletrodos e da
+  gaiola de Faraday.

@@ -1,0 +1,32 @@
+==============================================================================
+A8 — BENCHMARK DOS REGULADORES DA ILHA ANALÓGICA
+==============================================================================
+PARTE A — OS TRÊS CRITÉRIOS
+  Vin nominal 5.0 V (B0305S), VA = 3.3200000000000003 V, carga 1.2 mA. Ruído RTI a comparar com o piso de 717 nVrms.
+             regulador       LCSC    US$  Vin máx (V)  folga sobre 5 V  Iq (µA)  P no regulador (mW)  extra na bateria (µA)  ruído DS (µVrms)  ruído na medida (pV)  ondulação em VA (nVpp)  degrau do rádio na medida (pV)
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+       LT3042 (Tokmas)  C49383092  1.351         20.0            +15.0   2000.0                12.02                   3788               1.6                   1.5                     1.4                            0.10
+        TPS7A2033 (TI)   C2862740  0.217          6.0             +1.0      6.5                 2.05                     12               7.0                   6.7                   771.1                            1.43
+  LP5907 (Tech Public)   C5370990  0.100          5.5             +0.5     12.0                 2.08                     23               6.5                   6.2                   771.1                            6.31
+           AP2112K-3.3     C51118  0.173          6.0             +1.0     55.0                 2.29                    104              50.0                  47.9                   771.1                           44.47
+             ME6211C33     C82942  0.061          6.0             +1.0     40.0                 2.22                     76              50.0                  47.9                   771.1                           25.03
+      XC6206P332 (UMW)    C347376  0.019          6.0             +1.0      6.0                 2.05                     11               n/d                 191.4                   771.1                          789.21
+        HT7333-A (UMW)    C347191  0.046         12.0             +7.0      2.0                 2.03                      4               n/d                 191.4                   771.1                          789.26
+         TLV70433 (TI)     C94917  0.116         24.0            +19.0      3.2                 2.03                      6               n/d                 191.4                   771.1                           79.13
+         TPS70933 (TI)     C89347  0.338         30.0            +25.0      1.0                 2.02                      2             190.0                 181.9                   771.1                           62.87
+        LP2985-33 (TI)     C95414  0.231         16.0            +11.0     65.0                 2.34                    123              30.0                  28.7                   771.1                          443.81
+  'extra na bateria' = Iq × 5 V / (3,3 V × 0,8): o repouso do regulador pago através do B0305S.
+  'ruído na medida' e 'degrau do rádio' são referidos à planta; o piso do eletrodo é 717.000 pV.
+
+PARTE B — ESCOLHA
+  1. Ruído: todos ficam de 4 a 6 ordens de grandeza abaixo do piso do eletrodo. Não decide.
+  2. Desempenho: a ondulação e o degrau do rádio também ficam abaixo de nanovolts em todos.
+     O que separa é a folga de entrada: com 0,6 % de carga o B0305S sai da faixa garantida,
+     e reguladores de 5,5 a 6 V máximos ficam sem margem. Ficam os de 12 V ou mais.
+     Candidatos com Vin máx >= 12 V: LT3042 (Tokmas), HT7333-A (UMW), TLV70433 (TI), TPS70933 (TI), LP2985-33 (TI)
+  3. Dissipação e preço entre os seguros (menor Iq e menor preço):
+     HT7333-A (UMW)         Iq     2.0 µA  bateria +     4 µA  US$ 0.046
+     TLV70433 (TI)          Iq     3.2 µA  bateria +     6 µA  US$ 0.116
+     TPS70933 (TI)          Iq     1.0 µA  bateria +     2 µA  US$ 0.338
+     LP2985-33 (TI)         Iq    65.0 µA  bateria +   123 µA  US$ 0.231
+     LT3042 (Tokmas)        Iq  2000.0 µA  bateria +  3788 µA  US$ 1.351

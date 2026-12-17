@@ -1,0 +1,75 @@
+==============================================================================
+CADEIA DE ALIMENTACAO ISOLADA — dimensionamento
+==============================================================================
+
+Dados de datasheet (Mornsun B_S-1WR3, serie dos B0303S/B0305S da LCSC):
+  'Fixed input voltage, unregulated single output'
+  capacitancia de isolacao ..... 20 pF  (100 kHz / 0,1 V)
+  frequencia de chaveamento .... 220 kHz (3,3 V in, plena carga)
+  ripple e ruido ............... 30 mVpp tipico / 75 mVpp max (BW 20 MHz)
+  regulacao de linha ........... +-1 % para +-1 % de variacao de entrada
+  regulacao de CARGA ........... 8 % tipico / 15 % max (10-100 % de carga)
+  tensao de isolacao ........... 1,5 kVDC
+  corrente de repouso .......... 10 a 18 mA sem carga
+
+------------------------------------------------------------------------------
+1. LDO ANTES: OBRIGATORIO
+------------------------------------------------------------------------------
+  O modulo e de entrada FIXA e saida NAO REGULADA — a saida acompanha a
+  entrada. A faixa de entrada e de +-10 % (o B0505S aceita 4,5 a 5,5 V).
+  A bateria varia de 4,2 a 3,0 V, ou seja +-17 %: esta fora da faixa.
+  Sem LDO antes, a tensao da ilha analogica seguiria a descarga da bateria.
+
+------------------------------------------------------------------------------
+2. LDO DEPOIS: TAMBEM SIM — mas por REGULACAO, nao por ruido
+------------------------------------------------------------------------------
+  O filtro LC de 47 uH + 47 uF corta em 3.39 kHz e atenua 72.5 dB
+  em 220 kHz. O que sobra do chaveamento:
+
+    ripple do modulo    depois do LC   RTI apos PSRR do INA333
+     tipico:    30 mVpp          7.11 uVpp                  0.071 nVpp
+     maximo:    75 mVpp         17.77 uVpp                  0.178 nVpp
+
+  O piso de ruido do sistema e de 717 nVrms RTI. O residuo de chaveamento
+  fica CINCO ORDENS DE GRANDEZA abaixo dele, so com o filtro LC.
+
+  Conclusao: o LDO depois NAO e necessario para ruido — o LC ja resolve.
+  Ele e necessario para REGULACAO: os 8 a 15 % de regulacao de carga do
+  modulo fariam o trilho analogico e o VREF passearem com o consumo.
+
+------------------------------------------------------------------------------
+3. HEADROOM: por que o B0305S e nao o B0303S
+------------------------------------------------------------------------------
+  B0303S (3,3 -> 3,3 V): a saida cai para ~2,8 V em plena carga (regulacao
+  de 15 %). Um LDO de 3,3 V depois disso nao tem dropout. Impossivel.
+
+  B0305S (3,3 -> 5 V): saida de 4,25 a 5,75 V incluindo a regulacao de
+  carga. Um LDO de 3,3 V tem de 0,95 a 2,45 V de folga. Funciona sempre.
+
+------------------------------------------------------------------------------
+4. ATE ONDE DA PARA BAIXAR A TENSAO ANALOGICA
+------------------------------------------------------------------------------
+  ADS122C04: AVDD de 2,3 a 5,5 V  ->  piso de 2,3 V
+  INA333 / INA350 / AD8237: 1,8 V minimo
+  Entrada absoluta do ADC com PGA ligado: AVSS+0,2 a AVDD-0,2
+
+  1,2 V NAO E POSSIVEL: esta abaixo do minimo do ADC (2,3 V) e do minimo
+  dos amplificadores (1,8 V). O menor trilho analogico viavel e 2,5 V.
+
+  Mas com o B0305S entregando 5 V nao ha motivo para baixar: sobra folga.
+  A referencia interna do ADC e de 2,048 V e nao muda com AVDD, entao
+  baixar o trilho nao melhora resolucao — so reduz a faixa de modo comum.
+
+------------------------------------------------------------------------------
+5. O CUSTO ESCONDIDO: consumo de repouso
+------------------------------------------------------------------------------
+  O modulo isolado consome 10 a 18 mA SEM CARGA. O lado analogico inteiro
+  (INA333 + MCP6002 + ADS122C04) consome 1,2 mA.
+
+     repouso     celula 2000 mAh     celula 5000 mAh
+        10 mA              200 h                500 h
+        18 mA              111 h                278 h
+
+  Ou seja: o isolador custa de 8 a 15 vezes o consumo do circuito que ele
+  protege, e limita a autonomia a poucos dias. Para um no de campo que
+  deveria durar meses, esse e o parametro que decide se a isolacao vale.

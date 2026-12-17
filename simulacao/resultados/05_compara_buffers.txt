@@ -1,0 +1,35 @@
+============================================================================================
+COMPARACAO DE BUFFERS DE ENTRADA  -  LMP7721 x MCP6004 x sem buffer
+============================================================================================
+
+opcao             custo   offset RTI    ganho   CMRR 60Hz    ruido RTI   satura
+                  (US$)         (mV)     (dB)        (dB)      (uVrms)         
+--------------------------------------------------------------------------------------------
+sem buffer         0.00       13.261    20.82       103.1       0.7171      nao
+MCP6004            0.52       15.676    20.82        53.9       0.7292      nao
+MCP6004_tip        0.52       10.453    20.83        69.7       0.7286      nao
+LMP7721            7.80        9.954    20.83        86.8       0.7177      nao
+
+LEITURA:
+  * Ruido: a diferenca entre LMP7721 e MCP6004 e de 1.60 %.
+    O piso e termico dos eletrodos (Rs1+Rs2 = 2,3 Mohm -> 195 nV/rtHz),
+    entao os 28 nV/rtHz do MCP6004 somem embaixo dele. Pagar por
+    6,5 nV/rtHz nao compra desempenho neste sistema.
+
+  * Corrente de bias: sem buffer o erro e 3.261 mV acima da meia-celula
+    (200 pA do INA333 x 15,3 Mohm de desbalanceamento).
+    O MCP6004 (1 pA) reduz esse termo a ~15 uV: resolve 99,5 % do
+    problema por 3 % do preco do LMP7721.
+
+  * CMRR: aqui esta o custo real. LMP7721 86.8 dB contra MCP6004 53.9 dB (pior caso de datasheet).
+    Os buffers ficam ANTES do INA333, entao a conversao de modo comum
+    em diferencial que eles cometem NAO e recuperavel depois.
+    Perda: 32.9 dB.
+
+  * Offset: Vos de +-4,5 mV (max) do MCP6004, em sentidos opostos nos
+    dois buffers, leva o offset RTI de 9.95 mV para 15.68 mV.
+    Continua sem saturar em G = 11, e e removido digitalmente.
+
+CONCLUSAO: o LMP7721 so se paga se NAO houver gaiola de Faraday.
+Com gaiola, a tensao de modo comum de 60 Hz cai o suficiente para que
+os 54 dB do MCP6004 bastem — e economizam US$ 7.27 por placa.

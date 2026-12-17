@@ -1,0 +1,59 @@
+==============================================================================
+S2 — AMPLIFICADOR DE INSTRUMENTAÇÃO (ligado ao bloco S1)
+==============================================================================
+Trilho VA = 3.32 V, VREF = 1.66 V; rede 220 Vrms; entrada simulada com 9 pF por linha.
+Fonte: S1 com par trançado de 0,5 m, R_prot 100 kΩ e BAV199.
+
+Verificação do modelo linear usado no Monte Carlo (INA333, G = 11, valores nominais):
+  offset RTI pelo SPICE = -6.7078 mV ;  pela fórmula = -6.9150 mV
+  diferença de 207 µV: a resistência de entrada de 100 GΩ puxa cada
+  eletrodo para o terra com ~17 pA a mais (1,66 V / 100 GΩ), sobre os mesmos 15,3 MΩ
+  de desbalanço. É 3 % do total e não muda a conclusão do Monte Carlo.
+
+PARTE A — CANDIDATOS NO MESMO CIRCUITO
+  amplificador   G  Vout (V)  folga (V)  CMRR 60Hz  rede s/ gaiola µVpk  c/ gaiola µVpk  ruído µVrms   US$
+----------------------------------------------------------------------------------------------------------
+        INA333  11     1.586      1.536       52.7                46429           479.4        0.727  1.41
+     INA350CDS  30     1.362      1.312       52.7                46438           479.5        0.980  0.40
+        INA326  11     1.887      1.383       52.7                46429           479.4        1.070  5.82
+        AD8237  11     1.661      1.609       52.7                46424           479.3          n/d  7.25
+  ruído = RTI de 1 mHz a 10 Hz, eletrodos + proteção + amplificador (branco + 1/f).
+  AD8237: ruído n/d porque o PDF da ADI não pôde ser consultado (en não confirmado).
+  INA350: ganho fixo 30 — a folga é o que sobra com os mesmos 10 mV de meia-célula.
+
+Capacitância de entrada do INA333 (catálogo 3 pF; simulação conservadora 9 pF):
+  3 pF -> CMRR efetivo em 60 Hz = 55.7 dB
+  9 pF -> CMRR efetivo em 60 Hz = 52.7 dB
+
+PARTE B — GANHO DO INA333 E MONTE CARLO (20 000 montagens sorteadas)
+   G       RG  |offset| 99,9 % (mV RTI)  montagens que saturam
+--------------------------------------------------------------
+  11  10.00 k                      25.7                 0.00 %
+  21   5.00 k                      25.7                 0.00 %
+  31   3.33 k                      25.7                 0.00 %
+  51   2.00 k                      25.7                 3.53 %
+
+  Sensibilidade à dispersão da meia-célula (σ por eletrodo; 5 mV = Ag/AgCl bem clorado,
+  20 mV = eletrodo mal preparado ou aço inox) — % de montagens que saturam:
+  σ meia-célula  G = 11  G = 21   G = 31   G = 51
+-------------------------------------------------
+           5 mV  0.00 %  0.00 %   0.00 %   3.53 %
+          10 mV  0.00 %  0.00 %   1.04 %  25.34 %
+          20 mV  0.00 %  2.90 %  19.33 %  55.88 %
+  Satura = |offset + 15 mV de sinal| × G passa da meia faixa (1,61 V).
+  O ganho que falta depois (até ~1000 no total) é dado pelo PGA do ADC (bloco S4),
+  que trabalha sobre a diferença AIN0 - AIN1 e não satura com o offset se o PGA for
+  escolhido pelo offset medido na hora da instalação.
+
+LEITURA
+  * CMRR efetivo igual em todos (±0.0 dB):
+    o limite é o desbalanço dos eletrodos com a capacitância de entrada, não o chip.
+  * Com a rede de 220 V e sem gaiola, o erro é de 46.4 mV de pico RTI;
+    com a gaiola (hipótese de 40 dB), 479 µV. A gaiola continua necessária.
+  * O INA350 (US$ 0,40) é o mais barato e tem I_B de 0,65 pA, mas o ganho fixo
+    de 30 come a folga com eletrodos ruins: com σ = 20 mV de meia-célula, ~19 %
+    das montagens saturariam (Parte B, G = 31).
+  * G = 11 é o único ganho que não satura em nenhuma das dispersões testadas.
+    G = 21 só seria seguro com eletrodos Ag/AgCl bem clorados. Como o ruído do ADC
+    já fica abaixo do piso do eletrodo com G = 11 (bloco S4), subir o ganho não
+    compra nada: G = 11 fica.

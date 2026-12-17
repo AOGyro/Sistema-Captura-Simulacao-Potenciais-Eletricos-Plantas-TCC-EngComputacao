@@ -1,0 +1,20 @@
+==========================================================================
+ANALISE .NOISE - RUIDO REFERIDO A ENTRADA
+==========================================================================
+
+  Densidade RTI @ ~1 Hz            = 196.43 nV/sqrt(Hz)
+
+  Banda util 1 mHz - 10 Hz:
+    PMI-Hi (com buffers LMP7721)   = 0.7177 uVrms  ->  4.7369 uVpp (6,6 sigma)
+    PMI-Lo (INA333 direto)         = 0.7171 uVrms  ->  4.7330 uVpp
+    Ruido na saida (RTO), PMI-Hi   = 7.01 uVrms
+
+  Alvo R5 (<= 1 uVpp RTI): PMI-Hi NAO ATENDE
+
+  Nota metodologica: o .NOISE do ngspice contabiliza o ruido termico
+  dos resistores - inclusive os resistores equivalentes que modelam
+  o en dos amplificadores e a resistencia real da interface
+  eletrodo-tecido (Rs + Rct), que e a maior fonte do sistema.
+  A componente 1/f e avaliada no dominio do tempo (.TRAN + TRNOISE).
+
+  CSV: resultados/03_noise.csv (18 bandas)

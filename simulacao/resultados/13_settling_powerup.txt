@@ -1,0 +1,52 @@
+============================================================================================
+TEMPO DE ESTABILIZACAO APOS RELIGAR A ILHA ANALOGICA
+============================================================================================
+
+  O que esta sendo medido: o degrau de tensao diferencial que a corrente
+  de polarizacao cria na interface eletrodo-tecido quando o amplificador
+  volta a ser alimentado.
+
+  Ib do INA333 ............... 200 pA
+  descasamento entre pinos ... 10 %
+  piso de ruido do sistema ... 0.717 uVrms RTI
+
+  Valor final do degrau ...... 1734.00 uV RTI
+  Isso e 2418x o piso de ruido — nao e desprezivel.
+
+  Evolucao do erro que ainda falta assentar:
+
+   tempo (s)     erro restante    x o piso   veredito
+--------------------------------------------------------------------------------------------
+           1       1467.001 uV     2046.0x   ainda contaminado
+           2       1262.219 uV     1760.4x   ainda contaminado
+           5        794.954 uV     1108.7x   ainda contaminado
+          10        357.101 uV      498.0x   ainda contaminado
+          20         66.876 uV       93.3x   ainda contaminado
+          30         11.762 uV       16.4x   ainda contaminado
+          45          0.809 uV        1.1x   ainda contaminado
+          60          0.053 uV        0.1x   dado ja utilizavel
+          90          0.000 uV        0.0x   dado ja utilizavel
+         120          0.000 uV        0.0x   dado ja utilizavel
+
+--------------------------------------------------------------------------------------------
+  TEMPO DE ASSENTAMENTO ate o residuo sumir no ruido: 45.7 s
+
+  CONSEQUENCIA PARA O FIRMWARE
+--------------------------------------------------------------------------------------------
+  Cada religamento da ilha analogica custa 46 s de dados jogados
+  fora. O ciclo util so compensa se o periodo for MUITO maior que isso:
+
+    periodo de medicao    ligado   ciclo util   economia
+                  1 min      56 s        92.8%       7.2%
+                  5 min      56 s        18.6%      81.4%
+                 15 min      56 s         6.2%      93.8%
+                 30 min      56 s         3.1%      96.9%
+                 60 min      56 s         1.5%      98.5%
+
+  Abaixo de ~5 min de periodo o corte por MOSFET quase nao paga: o
+  circuito passa a maior parte do tempo esperando assentar.
+
+  E ha um custo que nao e de energia: ciclar a alimentacao torna o no
+  CEGO entre as janelas. Potenciais de acao de planta sao EVENTOS, nao
+  um sinal continuo — ciclar a 1/60 significa perder 96 % dos eventos.
+  Essa e uma decisao cientifica, nao so de engenharia.

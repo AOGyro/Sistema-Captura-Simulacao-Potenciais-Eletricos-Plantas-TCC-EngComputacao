@@ -1,0 +1,14 @@
+==========================================================================
+ANALISE .TRAN - LIMPO
+==========================================================================
+
+  Duracao                = 180 s @ 200 Hz (36000 amostras)
+  Ruido injetado         = nao
+  Faixa de V(adc_in)     = 1.759204 .. 1.866010 V
+  Excursao RTI           = 9.710 mVpp
+  Sinal ideal da planta  = 9.640 mVpp
+  Erro RMS (cru vs ideal)= 30.29 uVrms  (apos remocao do DC)
+  Saturacao              = nao
+  SNR do sinal cru       = 38.83 dB
+
+  CSV para o front-end: resultados/04_tran_limpo.csv

@@ -1,0 +1,26 @@
+============================================================================
+FILTRO LC ENTRE O B0305S E O LT3042
+============================================================================
+
+  L = 47 uH, C = 47 uF  ->  f0 = 3386 Hz,  Z0 = sqrt(L/C) = 1.00 ohm
+  carga = 4167 ohm (1,2 mA a 5 V)
+  resistencia parasita sem amortecimento: 50 mohm (hipotese)
+
+    R de amortecimento       Q   pico (dB)   em 220 kHz (dB)
+----------------------------------------------------------------------------
+                0.00 ohm   20.00        26.0             -72.4
+                0.47 ohm    1.92         6.0             -72.4
+                1.00 ohm    0.95         1.0             -72.4
+                2.20 ohm    0.44        -0.0             -72.4
+
+Ondulacao do modulo depois do filtro (R = 1 ohm) e referida a entrada
+apos o PSRR de 100 dB do INA333:
+  tipico      30 mVpp ->    7.19 uVpp ->  0.072 nVpp RTI
+  maximo      75 mVpp ->   17.97 uVpp ->  0.180 nVpp RTI
+
+  Queda no resistor de 1 ohm com 1,2 mA: 1.2 mV
+
+LEITURA
+  Sem o resistor, o Q do filtro e alto e ele amplifica em torno de f0
+  o que deveria atenuar. Com 1 ohm (igual a Z0), o pico desaparece e
+  a atenuacao em 220 kHz praticamente nao muda.

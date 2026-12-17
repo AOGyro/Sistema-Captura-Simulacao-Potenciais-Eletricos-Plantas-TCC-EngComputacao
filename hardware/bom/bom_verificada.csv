@@ -1,0 +1,42 @@
+bloco;ref;qtd;valor;mpn;fabricante;lcsc;preco_usd;qtd_preco;estoque_27set;status;justificativa
+S1;R1,R2;2;100 kΩ 1% 0805;0805W8F1003T5E;UNI-ROYAL;C149504;0,0060;100;3307900;ok;Limita a corrente de falta a 50 µA em 5 V. 1 MΩ somava 29 % ao ruído (0,717→0,927 µVrms); 100 kΩ soma 3,3 % (0,741 µVrms) (roteiro 15, relatório 20)
+S1;Rsep1,Rsep2;2;1 kΩ 1% 0603;0603WAF1001T5E;UNI-ROYAL;C21190;0,0026;100;6979200;novo (simulação S1);Entre o BAV199 e o pino do INA333: ESD de 8 kV cai de 12,4 mA para 0,35 mA no pino; ruído de 4 nV/√Hz, desprezível
+S1;R3;1;1 MΩ 1% 0603;0603WAF1004T5E;UNI-ROYAL;C22935;0,0020;100;4880100;novo na BOM;Proteção do eletrodo de referência, que não está no caminho diferencial; o ruído térmico dele aparece em modo comum e é rejeitado
+S1;D1-D4;4;BAV199 (par série);BAV199LT1G;onsemi;C145516;0,0285;20;467900;código corrigido (era C460202, um zener DDZ7V5);Fuga especificada em pA, abaixo dos 200 pA de I_B do INA333; 1N4148 teria nA e somaria erro pelo mesmo mecanismo da §3.2.1
+S2;U1;1;INA333;INA333AIDGKR;TI;C19450;1,4112;1;9898;ok;I_B 200 pA, 1,8 a 5,5 V, 50 µA; o CMRR efetivo (59,4 dB) é o mesmo dos 6 candidatos, então decidiram preço e alimentação (roteiro 05)
+S2;RG;1;10 kΩ 1% 0603;FRC0603F1002TS;FOJAN;C2906982;0,0037;100;4098100;código corrigido (era C22790 = 12 kΩ; o MPN RC0603FR-071K era 1 kΩ);G = 1 + 100 kΩ/RG = 11. Ganho limitado pelos 10 mV de meia-célula: G=101 saturava a saída em 3,75 V
+S2;RG1,RG2 (opção);2;4,99 kΩ 1% 0603;0603WAF4991T5E;UNI-ROYAL;C23046;0,0024;100;1333900;opção não simulada;Dividir RG em dois dá acesso ao modo comum para o acionamento do eletrodo de referência; G fica 11,02
+S3;U2;1;MCP6002 (2 canais);MCP6002T-I/SN;Microchip;C7377;0,2891;5;28175;ok;Dois amp-ops para seguidor de VREF e acionamento de referência; I_B 1 pA; 100 µA por canal. Com guarda ativa passa a MCP6004 (C7378)
+S3;Rd1,Rd2;2;100 kΩ 1% 0603;0603WAF1003T5E;UNI-ROYAL;C25803;0,0031;100;16855300;código corrigido (era C25085 = 191 Ω; MPN estava incompleto);Divide VA ao meio (1,65 V); 100 kΩ gasta só 16,5 µA
+S3;Cd;1;1 µF X7R 50 V 0805;CL21B105KBFNNNE;Samsung;C28323;0,0400;10;219420;novo na BOM;Com os 50 kΩ equivalentes do divisor forma polo de 3,2 Hz que limpa ruído do divisor e do trilho
+S3;Rin,Rf,Cf;3;100 kΩ / 1 MΩ / 1,5 nF C0G (Cf não montado);0603WAF1003T5E / 0603WAF1004T5E / GRM1885C1H152JA01D;UNI-ROYAL / muRata;C25803 / C22935 / C162204;0,0031+0,0020+0,0217;100/100/50;25200 (Cf);opção não simulada;Acionamento de referência inversor: ganho −10, polo em 1/(2π·1 MΩ·1,5 nF) = 106 Hz para estabilidade
+S4;Raa;1;16 kΩ 1% 0603;0603WAF1602T5E;UNI-ROYAL;C4210;0,0019;100;414900;RETIRADO 27/09 (filtragem so digital, decisao do autor);Corte 1/(2π·16 kΩ·1 µF) = 9,95 Hz; 1ª ordem basta porque o ADC sobreamostra e o SINC3 atenua o resto
+S4;Caa;1;1 µF X7R 50 V 0805;CL21B105KBFNNNE;Samsung;C28323;0,0400;10;219420;RETIRADO 27/09 (filtragem so digital, decisao do autor); C0805C104K5RAC era 100 nF, não 1 µF);Fica entre AIN0 e AIN1: só vê o sinal (dezenas de mV), então a perda de capacitância do X7R com tensão é desprezível. Capacitor de filme 1 µF na LCSC custa US$ 6,22 e tem 10 em estoque. Opção C0G: 100 nF C97946 + Raa 160 kΩ (mesmo corte; offset do I_in do ADC 73 µV RTI)
+S5;U3;1;ADS122C04;ADS122C04IPWR;TI;C2872338;8,0565;1;3933;ok;24 bits, PGA, SINC3 a 20 SPS com nulos em todo múltiplo de 20 Hz (anula 60 Hz), referência interna 2,048 V; I²C isola com 2 canais em vez de 4 de SPI
+S5;U4;1;REF3033;REF3033AIDBZR;TI;C36658;0,4464;1;27373;REMOVER;A peça é de 3,3 V (a BOM dizia 3,0 V), precisa de 3,35 V na entrada e o trilho é 3,32 V; o ADC usa a referência interna. Economia US$ 0,45
+S6;U9;1;isolador I²C;ISO1540DR;TI;C179739;0,9533;1;17152;trocar (ISO1541 Tokmas C7589224 está com estoque 0; ISO1541 TI custa US$ 3,24);Mesmo pinout do ISO1541, SDA e SCL bidirecionais, original TI, mais barato que o clone hoje
+S6;Rpu1;2;2,2 kΩ 1% 0402;0402WGF2201TCE;UNI-ROYAL;C25879;0,0054;100;23700;novo (simulação S6);Lado 1: o ISO1540 exige 0,5–3,5 mA; 4,7 kΩ dava 0,54 mA, 2,2 kΩ dá 1,15 mA
+S6;Rpu2;2;4,7 kΩ 1% 0402;0402WGF4701TCE;UNI-ROYAL;C25900;0,0027;100;11330400;novo na BOM;Lado 2 (ESP32), sem restrição de corrente
+S7;U5;1;ESP32-C3;ESP32-C3-WROOM-02U-N4;Espressif;C2926676;3,1064;1;923;ok;RISC-V com I²C, SPI e deep sleep de 5 µA; módulo certificado com conector de antena
+S7;U6;1;SX1276;SX1276IMLTRT;Semtech;C80171;5,4671;1;1863;ok (faltam cristal e casamento de RF);LoRa: 120 mA de pico contra 350 mA do Wi-Fi, o que tira o ruído de terra do caminho crítico
+A;U7;1;LDO 3,3 V 600 mA;AP2112K-3.3TRG1;Diodes;C51118;0,1726;5;42290;ok;600 mA cobre o pico do LoRa, queda de 250 mV, I_q 55 µA
+A;U12;1;LDO 3,3 V;HT7333-A;UMW;C347191;0,0457;10;103860;RETIRADO 29/09 (benchmark de reguladores: TLV70433 no lugar do LT3042; B0305S alimentado pelo AP2112K);Tensão fixa para o módulo isolado (±10 % de entrada), I_q 2 µA, desacopla dos pulsos do rádio
+A;U8;1;DC-DC isolado 3,3→5 V 1 W;B0305S-1WR3;EVISUN;C7465186;1,1308;1;1959;ok;Barreira de 20 pF; 5 V de saída dão folga ao LT3042 mesmo com 15 % de regulação de carga
+A;Cin;1;4,7 µF X5R 25 V 0805;CL21A475KAQNNNE;Samsung;C1779;0,0348;20;1976140;novo na BOM;Capacitor de entrada recomendado pelo fabricante do módulo
+A;L1;1;47 µH 180 mA 1210;NLCV32T-470K-EF;TDK;C250235;0,0541;10;13140;trocar (SRR1260-470M: código C154662 era um resistor 2512; o código certo C1329363 tem 38 em estoque a US$ 1,56);A carga é de ~1,2 mA; 180 mA sobra. DCR de 1,64 Ω já amortece o LC (a confirmar em simulação)
+A;C-LC;1;47 µF X5R 10 V 1206;CL31A476MPHNNNE;Samsung;C96123;0,2453;5;50710;MPN corrigido (era MQHNNNE);Corte 3,39 kHz com L1. Atenção: em 5 V o X5R perde boa parte da capacitância; o corte real sobe (a confirmar)
+A;R-amort;1;1 Ω 1% 0805;RC0805FR-071RL;YAGEO;C131397;0,0127;50;260900;código corrigido (C17888 era 0 Ω);Z0 = √(L/C) = 1 Ω; sem ele o LC tem pico de +26 dB (roteiro 16). Pode sair se a DCR do L1 bastar
+A;U10;1;LDO baixo ruído;LT3042EMSE(TOKMAS);Tokmas;C49383092;1,3508;1;3236;RETIRADO 29/09 (benchmark de reguladores: TLV70433 no lugar do LT3042; B0305S alimentado pelo AP2112K);Regula os 8–15 % de regulação de carga do módulo isolado; o original ADI não é estocado
+A;U10 (novo);1;LDO 3,3 V fixo;TLV70433DBVR;TI;C94917;0,1149;1;116675;novo 29/09;Vencedor do benchmark A8_benchmark_reguladores: Vin ate 24 V, Iq 3,2 uA, estavel com 1 uF; pinagem SOT-23-5: 1 GND, 2 IN, 3 OUT
+A;RSET;1;33,2 kΩ 1% 0603;0603WAF3322T5E;UNI-ROYAL;C23003;0,0016;100;11700;RETIRADO 29/09 (benchmark de reguladores: TLV70433 no lugar do LT3042; B0305S alimentado pelo AP2112K);V_out = 100 µA × 33,2 kΩ = 3,32 V
+A;Cout;1;4,7 µF X5R 25 V 0805;CL21A475KAQNNNE;Samsung;C1779;0,0348;20;1976140;CSET RETIRADO 29/09, Cout fica na saida do TLV70433 (datasheet pede >= 1 uF);CSET filtra o ruído da referência; a saída exige ≥ 4,7 µF cerâmico
+A;U11;1;carregador Li-ion com power path;MCP73871T-2CCI/ML;Microchip;C511310;2,2010;1;2377;ok;Power path (carrega e alimenta ao mesmo tempo), VPCC para painel solar, V_REG 4,20 V
+A;RPROG1;1;2 kΩ 1% 0603;0603WAF2001T5E;UNI-ROYAL;C22975;0,0024;100;10424500;novo na BOM;Corrente de carga 1000 V/2 kΩ = 500 mA
+A;RPROG3;1;20 kΩ 1% 0603;0603WAF2002T5E;UNI-ROYAL;C4184;0,0023;100;5922600;novo na BOM;Corrente de terminação 1000 V/20 kΩ = 50 mA
+A;RTHERM;1;10 kΩ 1% 0603;FRC0603F1002TS;FOJAN;C2906982;0,0037;100;4098100;novo na BOM;Substitui o termistor (dentro da janela do THERM); trocar por NTC 10 k se a célula ficar ao sol
+A;RVPCC1,RVPCC2;2;301 kΩ / 100 kΩ 1% 0603;0603WAF3013T5E / 0603WAF1003T5E;UNI-ROYAL;C23026 / C25803;0,0022+0,0031;100;35900;novo na BOM;1,23 V × (1 + 301/100) = 4,93 V ≈ Vmp do painel; gasta 12,5 µA
+A;D5;1;TVS 5 V;SMAJ5.0A;MDD;C113952;0,0413;20;597300;código corrigido (C908224 era um Schottky B5819W);Começa a conduzir em 6,4 V; o MCP73871 tem 7,0 V absoluto. O grampeamento de catálogo é 9,2 V em 43,5 A; com painel de 1 W (~0,2 A) fica perto de 6,4–7 V (a confirmar)
+C;J1-J3;3;P2 3,5 mm;PJ-320A;XKB;C2884926;0,1452;5;11175;código corrigido (C7501 era um flip-flop SN74ALS374);Conector barato e blindável para os cabos de eletrodo
+C;BAT;1;JST PH 2 vias;S2B-PH-K-S(LF)(SN);JST;C173752;0,0399;20;193340;ok;Conector padrão de célula Li-ion
+C;BLIND-C;12;clipe de blindagem;KH-PBJ-391010;kinghelm;C19631107;0,0205;20;7480;ok;Prende a tampa metálica da ilha analógica
+C;Cdesac;8;100 nF X7R 16 V 0402;CL05B104KO5NNNC;Samsung;C1525;0,0045;100;4412100;MPN corrigido (o código C1525 é Samsung, não Yageo);Desacoplamento local de cada CI

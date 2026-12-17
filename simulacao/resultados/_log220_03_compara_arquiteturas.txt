@@ -1,0 +1,51 @@
+Unsupported Ngspice version 46
+========================================================================================================
+COMPARACAO DE ARQUITETURAS DO ESTAGIO DE ENTRADA
+========================================================================================================
+
+arquitetura                    CIs     G    off RTI   off RTO    margem   CMRR60      ruido   sat
+                             (US$)             (mV)      (mV)      (mV)     (dB)    (uVrms)      
+--------------------------------------------------------------------------------------------------------
+A  INA333 G=11 sozinho        1.74    11     13.261     145.9    1504.1    103.1     0.7171   nao
+B  INA333 + MCP6004           2.27    11     15.676     172.4    1477.6     53.9     0.7292   nao
+C  INA333 + LMP7721           9.54    11      9.954     109.5    1540.5     86.8     0.7177   nao
+D  INA350 G=30 sozinho        0.40    30     10.027     300.8    1349.2     96.6     0.7083   nao
+E  INA350 G=50 sozinho        0.40    50     10.027     501.3    1148.7     96.6     0.7083   nao
+
+LEITURA:
+
+1) O QUE OS BUFFERS CUSTAM EM CMRR
+   INA333 sozinho ........  103.1 dB
+   + MCP6004 .............   53.9 dB   (-49.2 dB)
+   + LMP7721 .............   86.8 dB   (-16.3 dB)
+   Dois buffers descasados convertem modo comum em diferencial ANTES
+   do INA — e o INA nao consegue mais separar. Sua intuicao de que
+   'cada camada piora' esta certa; so que o mecanismo e o CMRR, nao o
+   ruido termico.
+
+2) O QUE OS BUFFERS RESOLVEM
+   INA333 sozinho: offset RTI = 13.261 mV, dos quais
+   3.261 mV sao IB x desbalanceamento (200 pA x 15,3 Mohm).
+   Com MCP6004 esse termo some, mas entra o Vos de +-4,5 mV: 15.676 mV.
+
+3) O INA350 DISPENSA A DISCUSSAO
+   IB de 0,65 pA sobre 15,3 Mohm = 9.9 uV. Desprezivel.
+   offset RTI = 10.027 mV (praticamente so a meia-celula)
+   CMRR = 96.6 dB, sem camada de buffer para degradar
+   ruido = 0.7083 uVrms
+   custo do CI = US$ 0,395  contra US$ 9.54 da opcao C
+
+4) O PRECO DO INA350
+   - ganho FIXO (10/20 no ABS, 30/50 no CDS): sem Rg, sem ajuste fino
+   - ruido 0,1-10 Hz de 3,2 uVpp contra 1 uVpp do INA333
+   - Vos de 0,2 mV contra 25 uV — irrelevante aqui, porque a meia-celula
+     do eletrodo ja impoe 10 mV
+   - a TI o posiciona para sistemas de 10 a 14 bits
+   - estoque LCSC: INA350ABS (G=10/20) = 0 unidades; CDS (G=30/50) = 417
+
+5) HEADROOM COM GANHO FIXO ALTO
+   G=30: saida em 1.951 V, margem 1349 mV
+   G=50: saida em 2.151 V, margem 1149 mV
+   Os 10 mV de meia-celula viram 300 mV (G=30) ou 500 mV (G=50) na saida.
+   Ainda cabe, mas o ganho fixo tira a liberdade de recuar se o eletrodo
+   estiver pior — e por isso que o PGA do ADC precisa ser o ajuste fino.

@@ -1,0 +1,54 @@
+==============================================================================
+A6 + A7 + A8 — ISOLADO, FILTRO LC E REGULADOR DA ILHA
+==============================================================================
+PARTE A — FILTRO LC (47 µH + 47 µF) ENTRE O B0305S E O REGULADOR
+  Q = sqrt(L/C) / R_total; pico = maior ganho acima de 0 dB; f0 = 1/(2π sqrt(LC)).
+         indutor + amortecimento  C efetivo  f0 (kHz)      Q  pico (dB)  em 220 kHz (dB)  queda DC (mV)
+-------------------------------------------------------------------------------------------------------
+  SRR1260 + 1 Ω (projeto antigo)      100 %      3.39   0.90       +0.7            -72.1            3.5
+  SRR1260 + 1 Ω (projeto antigo)       50 %      4.79   1.28       +2.9            -66.4            3.5
+  SRR1260 + 1 Ω (projeto antigo)       30 %      6.18   1.65       +4.8            -62.0            3.5
+                   SRR1260 sem R      100 %      3.39   9.52      +19.5            -72.1            0.3
+                   SRR1260 sem R       50 %      4.79  13.47      +22.5            -66.4            0.3
+                   SRR1260 sem R       30 %      6.18  17.39      +24.6            -62.0            0.3
+               TDK NLCV32T + 1 Ω      100 %      3.39   0.38       +0.0            -72.1            8.4
+               TDK NLCV32T + 1 Ω       50 %      4.79   0.53       +0.0            -66.4            8.4
+               TDK NLCV32T + 1 Ω       30 %      6.18   0.69       +0.0            -62.0            8.4
+               TDK NLCV32T sem R      100 %      3.39   0.61       +0.0            -72.1            5.2
+               TDK NLCV32T sem R       50 %      4.79   0.86       +0.5            -66.4            5.2
+               TDK NLCV32T sem R       30 %      6.18   1.11       +1.9            -62.0            5.2
+
+PARTE B — CADEIA COMPLETA NO TEMPO (célula 3,7 V; pulso do rádio de 120 mA entre 2 e 7 ms)
+  Filtro: TDK NLCV32T sem resistor extra, capacitor a 40 % (meio da faixa de 30-50 %).
+  'ondulação' = pico a pico de 220 kHz em VA (rodada com ondulação máx. de 75 mVpp).
+  'degrau do rádio' = quanto VA muda quando o rádio liga (rodada sem ondulação).
+  regulador da ilha  B0305S (mVpp)  após LC (µVpp)  em VA (nVpp)  rádio c/ HT7333: VA / RTI (nV)  rádio s/ HT7333: VA / RTI (nV)
+--------------------------------------------------------------------------------------------------------------------------------
+    LT3042 (Tokmas)           75.5              44           1.5                     0.2 / 0.000                     9.8 / 0.000
+          TPS7A2033           75.5              44          43.6                     3.3 / 0.000                   138.7 / 0.001
+        AP2112K-3.3           75.5              44         244.7                   102.4 / 0.001                  4447.2 / 0.044
+           HT7333-A           75.5              44         678.3                  1819.5 / 0.018                 86142.8 / 0.861
+  RTI = o quanto o degrau aparece na MEDIDA (AIN0 - AIN1, dividido por G = 11), com
+  VREF vindo do divisor de VA e 100 dB de rejeição de fonte no INA333.
+
+  Piso de ruído do eletrodo, para comparar: 717 nVrms. Os 10 ms simulados cobrem só
+  o começo da resposta do filtro de VREF (τ = 50 ms): os valores RTI são o início de
+  um desvio lento; servem para comparar as opções entre si.
+
+LEITURA
+  1. DCR de 1,64 Ω: com o capacitor perdendo capacitância em 5 V, Q fica perto de 1 e o
+     pico some sem o resistor de 1 Ω (ver Parte A). O resistor pode SAIR da BOM com o
+     indutor TDK; com o SRR1260 (DCR baixa) ele continua necessário.
+  2. X5R em 5 V: o corte sobe de 3,4 kHz para 4,8-6,2 kHz, e a atenuação em 220 kHz cai
+     alguns dB — ainda dezenas de dB, sobrando ordens de grandeza (Parte B).
+  3. HT7333 (A5): com ou sem ele o pulso do rádio chega à MEDIDA com menos de 1 nV
+     (Parte B, última coluna), porque o filtro LC, o regulador da ilha e o cancelamento
+     de VREF na medida diferencial se somam. Ele NÃO é necessário: o B0305S pode sair da
+     linha de 3,3 V do AP2112K (que continua fixa, dentro dos ±10 % que o módulo exige).
+  4. Regulador da ilha (A8): até o HT7333 deixa o efeito na medida abaixo de 1 nV. O
+     LT3042 está sobredimensionado para ruído; a função real do A8 é segurar os 8-15 %
+     de variação do B0305S, e qualquer LDO com queda < 0,9 V faz isso. Trocar o LT3042
+     (US$ 1,35, Iq 2 mA) por um AP2112K (US$ 0,17, Iq 55 µA) economiza US$ 1,18 e ~2 mA
+     de consumo contínuo — cerca de 12 % do consumo do nó, que é dominado pelo repouso
+     do B0305S (14 mA). Ressalva: ruído de 1/f dos LDOs abaixo de 10 Hz não é publicado;
+     ele chega à medida pelos mesmos caminhos atenuados acima.

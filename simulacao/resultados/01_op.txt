@@ -1,0 +1,19 @@
+==========================================================================
+ANALISE .OP - PONTO DE OPERACAO E ERRO DE OFFSET
+==========================================================================
+
+--- PMI-Hi (com buffers LMP7721) ---
+  V(e1)        =  1654.9868 mV
+  V(e2)        =  1644.9841 mV
+  V(adc_in)    =   1.759570 V   (referencia = 1.65 V)
+  Offset RTO   =   109.5702 mV
+  Offset RTI   =    9960.92 uV
+  Margem p/ trilho: 1540.4 mV
+
+--- PMI-Lo (INA333 direto no eletrodo) ---
+  V(e1)        =  1639.6372 mV
+  V(e2)        =  1626.3351 mV
+  V(adc_in)    =   1.795866 V   (referencia = 1.65 V)
+  Offset RTO   =   145.8655 mV
+  Offset RTI   =   13260.50 uV
+  Margem p/ trilho: 1504.1 mV

@@ -1,0 +1,123 @@
+====================================================================================================
+COMO ISOLAR, SE O SERIAL USB PRECISA SER USADO
+====================================================================================================
+
+O erro de rede e medido COM O COMPUTADOR LIGADO, que e a condicao que
+importa: e a unica em que a placa deixa de flutuar por conta propria.
+
+   opcao                             C p/ terra    erro RTI   x o piso     custo   repouso
+----------------------------------------------------------------------------------------------------
+A  Nada isolado, USB ligado               curto    2541.2 uV      3544x     0.00     0.0 mA
+B  Ilha isolada, modulo pronto          20.0 pF      69.7 uV        97x     3.50    14.0 mA
+C  Ilha isolada, CI integrado            2.2 pF      14.5 uV        20x    11.90     6.8 mA
+D  So o serial isolado                 100.0 pF     315.6 uV       440x     0.24     0.0 mA
+
+  A) —                                  o terra do PC vira o terra da medicao
+  B) B0305S + ISO1541 + LDO + filtro LC saida NAO regulada: 8 a 15 % de regulacao de carga
+  C) ADM3260 + filtro LC                saida REGULADA em 1,3 %; dispensa o LDO
+  D) ISO7721 na UART                    a placa continua flutuando: so o fio do PC e cortado
+
+====================================================================================================
+LEITURA
+====================================================================================================
+
+1. O CI INTEGRADO E TECNICAMENTE O MELHOR — E O PIOR NEGOCIO
+----------------------------------------------------------------------------------------------------
+   O ADM3260 tem barreira de 2,2 pF contra 20 pF do B0305S, e o erro
+   de rede cai de 69.7 para 14.5 uV — 4.8 vezes melhor.
+   Tem ainda duas vantagens reais que o modulo pronto nao tem:
+     - saida REGULADA (1,3 % contra 8 a 15 % de regulacao de carga),
+       o que dispensa o LDO de baixo ruido posterior;
+     - repouso de 6.8 mA contra 14.0 mA, que quase dobra a autonomia.
+
+   Mas custa US$ 11.90 contra US$ 3.50 — um agio de US$ 8.39
+   sobre uma lista de materiais de US$ 21,59. E 39 % a mais no no inteiro
+   para reduzir um erro que o filtro SINC3 do conversor ja anula.
+
+2. O ERRO QUE SE ESTA COMPRANDO JA ERA ANULADO
+----------------------------------------------------------------------------------------------------
+   Tanto os 70 uV quanto os 14.5 uV sao um tom em 60 Hz.
+   O SINC3 do ADS122C04 a 20 amostras por segundo tem nulos em todos os
+   multiplos de 20 Hz. Os dois somem dentro do conversor, antes da
+   banda de medicao. Pagar 5x menos erro em algo ja anulado nao compra
+   desempenho — compra margem para o caso de o agressor nao ser so a
+   rede, que e uma apolice legitima, mas cara.
+
+3. A OPCAO D INVERTE O PROBLEMA — E E A QUE RESOLVE
+----------------------------------------------------------------------------------------------------
+   As opcoes B e C isolam o analogico do digital DENTRO da placa, para
+   depois deixar o digital preso ao terra do PC pelo cabo USB. A
+   opcao D corta o vinculo na origem: isola-se o SERIAL, e a placa
+   inteira continua flutuando como se estivesse no campo.
+
+   Erro resultante: 315.6 uV — o mesmo do no em bateria (roteiro 11),
+   porque e exatamente a mesma condicao. Contra 2541 uV com o USB nu.
+   Custo: US$ 0.24.
+
+   E 8.1 vezes melhor que nao isolar nada, por 7 % do custo da opcao B
+   e 2.0 % do custo da opcao C.
+
+   MAS REGISTRE-SE COM CLAREZA, para que a recomendacao nao seja lida
+   como sendo o que nao e: **a opcao D e a PIOR das tres no erro de
+   rede** — 316 uV contra 70 uV de B e 14.5 uV de C.
+   Ela e 4.5x pior que B e 22x pior que C nesse quesito.
+
+   A recomendacao de D nao se apoia em ela ser mais precisa. Apoia-se
+   em tres fatos: o erro que ela deixa continua sendo um tom em 60 Hz
+   que o SINC3 anula; ela custa entre 2 e 7 % das alternativas; e ela
+   nao paga o repouso do isolamento de potencia, o que multiplica a
+   autonomia por 22. Se o agressor NAO for apenas a rede — se
+   houver energia abaixo de 10 Hz que o SINC3 nao remova — a ordem se
+   inverte e C passa a ser a escolha certa, ao preco declarado.
+
+   Duas condicoes para que D funcione, e ambas sao de projeto:
+     (i)  o no NAO pode tirar alimentacao do USB — tem de rodar da
+          propria bateria enquanto o serial esta ligado;
+     (ii) o lado do PC do isolador precisa de alimentacao propria, que
+          vem do proprio adaptador USB-serial.
+
+4. E SE O ISOLADOR FICAR FORA DA PLACA?
+----------------------------------------------------------------------------------------------------
+   Levando o raciocinio adiante: um adaptador USB-serial isolado e
+   equipamento de BANCADA, nao item de lista de materiais. Um por
+   laboratorio, nao um por no. Nesse arranjo o custo por unidade
+   fabricada e ZERO, e a placa nao carrega nem o encapsulamento.
+
+   A escolha entre embarcar o ISO7721 e usar um adaptador externo
+   depende de quantos nos serao construidos: embarcado custa
+   US$ 0.24 por no; externo custa uma vez so.
+
+====================================================================================================
+IMPACTO NA AUTONOMIA
+====================================================================================================
+
+opcao                                consumo analogico    autonomia 2,5 Ah
+----------------------------------------------------------------------------------------------------
+A) Nada isolado, USB ligado                    0.67 mA           156.6 dias
+B) Ilha isolada, modulo pronto                14.66 mA             7.1 dias
+C) Ilha isolada, CI integrado                  7.46 mA            14.0 dias
+D) So o serial isolado                         0.67 mA           156.6 dias
+
+  O isolamento de potencia — em qualquer das duas formas — custa entre
+  dez e vinte vezes o consumo do circuito que protege. As opcoes A e D
+  nao tem esse custo porque nao isolam potencia nenhuma.
+
+====================================================================================================
+VEREDITO
+====================================================================================================
+
+  O ADM3260 e o melhor isolador dos tres e nao vale a pena aqui. O agio
+  de US$ 8.39 compra 5 vezes menos de um erro que o proprio
+  conversor ja anula, e o beneficio real que ele traz — saida regulada
+  e metade do repouso — e menor que o beneficio de simplesmente nao
+  isolar potencia.
+
+  A recomendacao e a opcao D: manter a placa em bateria, sem isolacao
+  de potencia, e isolar o serial com um ISO7721 de US$ 0,24 — ou, se o
+  numero de nos for pequeno, com um adaptador USB-serial isolado de
+  bancada, a custo zero por unidade.
+
+  Isso preserva o uso do serial USB, que era a exigencia, mantem o erro
+  de rede em 316 uV e devolve a lista de materiais os US$ 3,50 da
+  cadeia de isolacao de potencia, alem de multiplicar a autonomia por
+  22.

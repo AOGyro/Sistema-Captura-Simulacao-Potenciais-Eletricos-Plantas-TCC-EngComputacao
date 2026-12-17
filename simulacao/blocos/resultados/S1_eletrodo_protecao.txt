@@ -1,0 +1,83 @@
+==============================================================================
+S1 — ELETRODOS, CABO (par trançado 0,5 m) E PROTEÇÃO
+==============================================================================
+Rede: 220 Vrms / 60 Hz (311.1 V de pico); acoplamento à planta 20 pF (sem gaiola)
+Eletrodos: Rs 1.0/1.3 MΩ, Rct 50/65 MΩ (30 % de desbalanço)
+Carga: entrada do INA333, 100 GΩ ‖ 9 pF por linha
+
+1. DIODO DE PROTEÇÃO (resistor de proteção fixo em 100 kΩ)
+   Fuga levada de catálogo para 1,66 V reversos (∝ √V) e dobrando a cada 10 °C.
+   Erro DC = pior caso, fugas em sentidos opostos nas duas linhas.
+   Referência: o próprio INA333 causa 3,06 mV de erro pela sua I_B (200 pA × 15,3 MΩ).
+   diodo  Cd (pF)  erro fuga típ 25°C    máx 25°C     máx 45°C  ruído (µVrms)  CMRR 60Hz (dB)  erro rede (µVpk)
+---------------------------------------------------------------------------------------------------------------
+  nenhum        —            0.000 mV    0.000 mV     0.000 mV          0.709            54.6             37886
+  BAV199      2.0            0.052 mV   87.356 mV   349.353 mV          0.709            52.7             46419
+  BAS416      2.0            0.052 mV   87.356 mV   349.353 mV          0.709            52.7             46419
+   BAV99      1.5                 n/d  907.730 mV  3630.919 mV          1.402            23.7            282957
+  1N4148      4.0                 n/d  845.727 mV  3383.143 mV          1.366            24.2            279977
+   'máx' usa a fuga GARANTIDA do catálogo (limite de teste de produção a 20-75 V),
+   que fica muito acima do valor típico; é o pior caso possível, não o esperado.
+   'ruído' e 'CMRR' usam a fuga TÍPICA; BAV99 e 1N4148 não publicam típica, então
+   para eles entra a MÁXIMA (7-8 nA a 1,66 V) — por isso aparecem tão piores: a fuga
+   máxima equivale a um resistor de ~7 MΩ da entrada ao trilho, que desequilibra os eletrodos.
+   'erro rede' = tensão diferencial que a rede de 220 V produz nas entradas, sem gaiola.
+
+2. RESISTOR DE PROTEÇÃO (com BAV199)
+  R_prot  ruído RTI (µVrms)  vs sem R  CMRR 60Hz (dB)  falta de 5 V
+-------------------------------------------------------------------
+       0              0.685    +0.0 %            52.7    sem limite
+    10 k              0.687    +0.4 %            52.7      500.0 µA
+    47 k              0.696    +1.6 %            52.7      106.4 µA
+   100 k              0.709    +3.5 %            52.7       50.0 µA
+   330 k              0.760   +11.0 %            52.7       15.2 µA
+  1000 k              0.894   +30.5 %            52.7        5.0 µA
+   Ruído do bloco, 1 mHz a 10 Hz: eletrodos + cabo + resistores (o amplificador entra no S2).
+
+3. DESCARGA ELETROSTÁTICA (HBM: 100 pF / 1,5 kΩ) — corrente de pico no pino do INA
+   Limite do INA333: 10 mA contínuos em qualquer entrada [DS SBOS445C, máximos absolutos].
+   R_sep = resistor entre os diodos BAV199 e o pino do amplificador.
+   HBM  R_prot  R_sep   diodo  I pino (mA)  vs 10 mA
+----------------------------------------------------
+  2 kV    10 k    0 k  nenhum       173.24    EXCEDE
+  2 kV    10 k    0 k  BAV199        15.95    EXCEDE
+  2 kV    10 k    1 k  nenhum       159.41    EXCEDE
+  2 kV    10 k    1 k  BAV199         0.42        OK
+  2 kV    10 k   10 k  nenhum        92.74    EXCEDE
+  2 kV    10 k   10 k  BAV199         0.05        OK
+  2 kV   100 k    0 k  nenhum        19.66    EXCEDE
+  2 kV   100 k    0 k  BAV199         7.53        OK
+  2 kV   100 k    1 k  nenhum        19.47    EXCEDE
+  2 kV   100 k    1 k  BAV199         0.26        OK
+  2 kV   100 k   10 k  nenhum        17.90    EXCEDE
+  2 kV   100 k   10 k  BAV199         0.03        OK
+  8 kV    10 k    0 k  nenhum       694.05    EXCEDE
+  8 kV    10 k    0 k  BAV199        29.26    EXCEDE
+  8 kV    10 k    1 k  nenhum       638.62    EXCEDE
+  8 kV    10 k    1 k  BAV199         0.68        OK
+  8 kV    10 k   10 k  nenhum       371.54    EXCEDE
+  8 kV    10 k   10 k  BAV199         0.08        OK
+  8 kV   100 k    0 k  nenhum        78.76    EXCEDE
+  8 kV   100 k    0 k  BAV199        12.40    EXCEDE
+  8 kV   100 k    1 k  nenhum        77.99    EXCEDE
+  8 kV   100 k    1 k  BAV199         0.35        OK
+  8 kV   100 k   10 k  nenhum        71.70    EXCEDE
+  8 kV   100 k   10 k  BAV199         0.04        OK
+
+LEITURA (números acima)
+  * Fuga típica do BAV199: 52 µV de erro DC, 1.7 % dos 3,06 mV que o
+    próprio INA333 causa. Fuga GARANTIDA: 87 mV a 25 °C e 349 mV a 45 °C —
+    o catálogo só garante que ela fica abaixo de 5 nA a 75 V; o valor real a 1,66 V
+    é da ordem do típico. O 1N4148 e o BAV99 não têm fuga típica publicada, e o
+    máximo garantido (846 mV) saturaria a entrada: não servem aqui.
+  * Capacitância: CMRR do bloco sem diodo 54.6 dB, com BAV199 52.7 dB, com 1N4148 24.2 dB (este com a fuga máxima).
+    Com fuga baixa, os 2 pF do BAV199 custam ~2 dB; quem manda no CMRR são os
+    eletrodos, o cabo e a entrada do INA. Um diodo que vaza nA desequilibra os
+    eletrodos e derruba o CMRR para ~24 dB — mais um motivo para o BAV199.
+  * Ruído: 100 kΩ soma 3.5 %; 1 MΩ soma 30.5 %. 100 kΩ continua sendo a escolha.
+  * ESD: o BAV199 ligado direto no pino divide a corrente com o diodo interno do
+    chip; com R_prot = 100 kΩ isso basta em 2 kV, mas não em 8 kV. Um resistor de
+    separação de 1 kΩ entre o BAV199 e o pino leva a corrente do pino abaixo de 1 mA
+    em todos os casos, e seu ruído (4 nV/√Hz) é desprezível. Recomendação: somar
+    esse resistor ao esquemático. Observação: comparamos o PICO de uma descarga de
+    ~10 µs com o limite de 10 mA CONTÍNUOS do INA333 — critério conservador.

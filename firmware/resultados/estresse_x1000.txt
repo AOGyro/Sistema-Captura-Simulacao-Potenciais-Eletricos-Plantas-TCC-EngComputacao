@@ -1,0 +1,61 @@
+Adding SPI flash device
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x1010
+load:0x403cbf10,len:0x9f4
+load:0x403ce710,len:0x2ea4
+entry 0x403cbf10
+
+0,548,9999113,9999113
+1,548,10001235,9999113
+2,548,9999883,9999113
+3,548,10000149,9999252
+4,548,10001163,9999612
+5,548,10000658,9999944
+6,548,10000681,10000188
+7,548,10000714,10000448
+8,548,10000254,10000647
+9,548,10000276,10000736
+10,548,10000592,10000736
+11,548,10000287,10000636
+12,548,10000271,10000520
+13,548,10000586,10000448
+14,548,10000908,10000398
+15,548,9999905,10000365
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+#PMI no: firmware de aquisicao (07_Firmware/pmi_no)
+#MODO_SIMULADO: sinal de planta falso (sem ADS122C04)
+#MODO_ESTRESSE: sinal 1000x mais rapido (20000 SPS), CSV de toda amostra, pagina pedida 10x/s
+E (29717) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (29717) task_wdt:  - supervisor (CPU 0)
+E (29717) task_wdt: Tasks currently running:
+E (29717) task_wdt: CPU 0: envio
+E (29717) task_wdt: Aborting.
+E (29717) task_wdt: Print CPU 0 (current core) registers
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+#PMI no: firmware de aquisicao (07_Firmware/pmi_no)
+#MODO_SIMULADO: sinal de planta falso (sem ADS122C04)
+#MODO_ESTRESSE: sinal 1000x mais rapido (20000 SPS), CSV de toda amostra, pagina pedida 10x/s
+E (18548) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (18548) task_wdt:  - supervisor (CPU 0)
+E (18548) task_wdt: Tasks currently running:
+E (18548) task_wdt: CPU 0: envio
+E (18548) task_wdt: Aborting.
+E (18548) task_wdt: Print CPU 0 (current core) registers
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+#PMI no: firmware de aquisicao (07_Firmware/pmi_no)
+#MODO_SIMULADO: sinal de planta falso (sem ADS122C04)
+#MODO_ESTRESSE: sinal 1000x mais rapido (20000 SPS), CSV de toda amostra, pagina pedida 10x/s
+E (10226) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (10226) task_wdt:  - supervisor (CPU 0)
+E (10226) task_wdt: Tasks currently running:
+E (10226) task_wdt: CPU 0: envio
+E (10226) task_wdt: Aborting.
+E (10226) task_wdt: Print CPU 0 (current core) registers
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+#PMI no: firmware de aquisicao (07_Firmware/pmi_no)
+#MODO_SIMULADO: sinal de planta falso (sem ADS122C04)
+#MODO_ESTRESSE: sinal 1000x mais rapido (20000 SPS), CSV de toda amostra, pagina pedida 10x/s

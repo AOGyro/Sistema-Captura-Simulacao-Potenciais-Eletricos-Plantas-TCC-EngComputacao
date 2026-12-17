@@ -1,0 +1,22 @@
+CADEIAS EM PARALELO: o mesmo sinal de planta por três aparelhos
+====================================================================================================
+sinais: 40 (5 espécies x chama/toque x 4 sementes, só os com resposta)
+60 Hz em modo comum: 0.050 V de pico | deriva do eletrodo 2.0 uV/raiz(s) | USB-6008 em +-1 V
+PGA204 em G=1: 66 nV/raiz(Hz) | ruído próprio da USB-6008: 1.00 LSB eficaz
+
+cadeia (referido à entrada)      ruído uV  degrau uV  correlação  erro RMS uV  erro pico % atraso ms   saturou
+----------------------------------------------------------------------------------------------------
+EI-1040 + USB-6008                  18.54    488.281      0.9999         26.9          0.1         0      0/40
+Proposta INA333 + ADS122C04          2.24      0.006      1.0000         19.8         -0.1        50      0/40
+SpikerBox                            8.56     67.817      0.3869       2631.0        -67.6         0      0/40
+
+valores: mediana dos sinais. Todas as leituras e o sinal verdadeiro passam pelo
+mesmo passa-baixas de 1 Hz (o da referência); atraso compensado; ruído = o que a
+cadeia acrescenta antes do estímulo (a flutuação da própria planta não conta).
+
+por espécie (correlação mediana)
+  Drosera (orvalhinha)     EI-1040 1.000  Proposta 1.000  SpikerBox 0.303
+  Mentha (hortelã)         EI-1040 1.000  Proposta 1.000  SpikerBox 0.432
+  Mimosa pudica            EI-1040 1.000  Proposta 1.000  SpikerBox 0.446
+  Ocimum (manjericão)      EI-1040 1.000  Proposta 1.000  SpikerBox 0.285
+  Solanum (tomate)         EI-1040 1.000  Proposta 1.000  SpikerBox 0.446

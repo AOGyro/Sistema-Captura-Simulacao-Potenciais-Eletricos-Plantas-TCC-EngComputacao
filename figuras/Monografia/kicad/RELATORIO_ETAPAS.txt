@@ -1,0 +1,60 @@
+SIMULACAO DO FRONT-END PMI SOBRE A NETLIST EXPORTADA PELO KICAD
+netlist: C:\Users\conne\OneDrive\Documentos\Tcc\Kicad_Project\PMI_Frontend.cir
+engine : ngspice 46 (o mesmo do simulador do KiCad 10)
+
+============================================================================
+ETAPA 1/4 - PONTO DE OPERACAO  (.op)
+============================================================================
+    V(hot     ) =    +1.633355 V
+    V(body    ) =    +1.633355 V
+    V(e1      ) =    +1.617330 V
+    V(e2      ) =    +1.624019 V
+    V(inaout  ) =    +1.569940 V
+    V(adcin   ) =    +1.569942 V
+    V(vref    ) =    +1.643837 V
+
+    Offset referido a saida (RTO) =  -73.895 mV
+    Offset referido a entrada     = -6717.73 uV
+    Erro dos eletrodos (V(e1)-V(e2)) = -6.688 mV  (meia-celula imposta: 10,000 mV)
+    Margem ate o trilho de 3,3 V  =   1730.1 mV
+
+    -> C:\Users\conne\OneDrive\Documentos\Tcc\05_Monografia\figuras\kicad\etapa1_op.png
+
+============================================================================
+ETAPA 2/4 - RESPOSTA EM FREQUENCIA E CMRR  (.ac)
+============================================================================
+    Ganho diferencial DC       =   20.82 dB  (10.99 V/V)
+    Frequencia de corte -3 dB  =  10.000 Hz
+    Ganho diferencial @ 60 Hz  =    4.67 dB
+    CMRR @ 60 Hz               =  104.18 dB   (meta R4: >= 100 dB)
+
+    -> C:\Users\conne\OneDrive\Documentos\Tcc\05_Monografia\figuras\kicad\etapa2_ac.png
+
+============================================================================
+ETAPA 3/4 - RUIDO REFERIDO A ENTRADA  (.noise)
+============================================================================
+    Densidade RTI @ ~1 Hz        =   191.82 nV/sqrt(Hz)
+    Ruido RTI integrado 1 mHz-10 Hz =   0.7026 uVrms
+                                    =   4.6370 uVpp (6,6 sigma)
+    Meta R5 (<= 1 uVpp): NAO ATENDE
+
+    Ruido termico de Rs1+Rs2 = 2.3 Mohm  -> 195.2 nV/sqrt(Hz)
+    O piso de ruido e do ELETRODO, nao do semicondutor.
+
+    -> C:\Users\conne\OneDrive\Documentos\Tcc\05_Monografia\figuras\kicad\etapa3_noise.png
+
+============================================================================
+ETAPA 4/4 - TRANSIENTE COM ESTIMULO E REDE DE 60 Hz  (.tran)
+============================================================================
+    Amostras                = 84085
+    Faixa de V(ADCIN)       = 1.569783 .. 1.735045 V
+    Excursao do estimulo    = 15.000 mVpp
+    Excursao RTI            = 15.024 mVpp
+    Ganho medido            = 11.017 V/V
+    Saturacao               = nao
+
+    -> C:\Users\conne\OneDrive\Documentos\Tcc\05_Monografia\figuras\kicad\etapa4_tran.png
+
+============================================================================
+TODAS AS ETAPAS CONCLUIDAS
+============================================================================

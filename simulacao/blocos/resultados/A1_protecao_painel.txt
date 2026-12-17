@@ -1,0 +1,65 @@
+==============================================================================
+A1 — PROTEÇÃO DO PAINEL SOLAR (painel de 1 W, MCP73871)
+==============================================================================
+Limites do MCP73871: operação até 6.0 V; máximo absoluto 7.0 V.
+Pior caso: bateria cheia (carregador puxa só 0,3 mA), céu limpo (1,1 sol), célula fria.
+
+                     protetor  célula  V na entrada (V)        vs MCP73871
+--------------------------------------------------------------------------
+                       nenhum    0 °C              6.64  acima da operação
+                       nenhum   10 °C              6.47  acima da operação
+                       nenhum   25 °C              6.21  acima da operação
+  SMAJ5.0A (ruptura mín 6,40)    0 °C              6.53  acima da operação
+  SMAJ5.0A (ruptura mín 6,40)   10 °C              6.43  acima da operação
+  SMAJ5.0A (ruptura mín 6,40)   25 °C              6.21  acima da operação
+  SMAJ5.0A (ruptura máx 7,00)    0 °C              6.64  acima da operação
+  SMAJ5.0A (ruptura máx 7,00)   10 °C              6.47  acima da operação
+  SMAJ5.0A (ruptura máx 7,00)   25 °C              6.21  acima da operação
+  SMAJ6.0A (ruptura mín 6,67)    0 °C              6.62  acima da operação
+  SMAJ6.0A (ruptura mín 6,67)   10 °C              6.46  acima da operação
+  SMAJ6.0A (ruptura mín 6,67)   25 °C              6.21  acima da operação
+  SMAJ6.0A (ruptura máx 7,37)    0 °C              6.64  acima da operação
+  SMAJ6.0A (ruptura máx 7,37)   10 °C              6.47  acima da operação
+  SMAJ6.0A (ruptura máx 7,37)   25 °C              6.21  acima da operação
+       zener 5,6 V (mín 5,32)    0 °C              5.75                 ok
+       zener 5,6 V (mín 5,32)   10 °C              5.72                 ok
+       zener 5,6 V (mín 5,32)   25 °C              5.65                 ok
+       zener 5,6 V (máx 5,88)    0 °C              6.17  acima da operação
+       zener 5,6 V (máx 5,88)   10 °C              6.11  acima da operação
+       zener 5,6 V (máx 5,88)   25 °C              6.01  acima da operação
+
+Potência no protetor (painel inteiro desviado, 1,1 sol, 0 °C):
+                     protetor  V (V)  I (mA)  P (W)
+---------------------------------------------------
+  SMAJ5.0A (ruptura mín 6,40)   6.53      36   0.23
+  SMAJ5.0A (ruptura máx 7,00)   6.64       1   0.00
+  SMAJ6.0A (ruptura mín 6,67)   6.62       6   0.04
+  SMAJ6.0A (ruptura máx 7,37)   6.64       0   0.00
+       zener 5,6 V (mín 5,32)   5.75     197   1.13
+       zener 5,6 V (máx 5,88)   6.17     133   0.82
+  SMAJ: 400 W em pulso de 10/1000 µs, mas ~1 W contínuo no encapsulamento SMA;
+  zener 1SMA5919B: 1,5 W contínuos a 25 °C [DS]. Horas de sol com a bateria cheia
+  exigem que o protetor aguente essa potência continuamente.
+
+Fuga do SMAJ5.0A em 5,0 V (até 800 µA [DS]) contra a corrente do painel com pouca luz:
+  irradiância  Isc do painel (mA)  fuga máx / Isc
+-------------------------------------------------
+      10 W/m²                 2.2          36.4 %
+      50 W/m²                11.0           7.3 %
+     200 W/m²                44.0           1.8 %
+    1000 W/m²               220.0           0.4 %
+
+LEITURA
+  * Sem protetor, o painel frio em aberto chega a 6.64 V: acima dos 6,0 V de
+    operação, abaixo dos 7,0 V absolutos. Não queima, mas o MCP73871 sai da faixa garantida.
+  * SMAJ5.0A: com ruptura no mínimo (6,40 V) segura em 6.53 V;
+    com ruptura no máximo (7,00 V) nem conduz (6.64 V). Em nenhum
+    caso ele traz a entrada para dentro dos 6,0 V — ele protege contra surtos (raios,
+    cabo longo), não contra o Voc do painel. Os 9,2 V do catálogo são a 43,5 A.
+  * Zener de 5,6 V/1,5 W: segura entre 5.75 e 6.17 V conforme a tolerância —
+    só a peça do lado baixo da tolerância fica dentro dos 6,0 V — e dissipa 0,8 a 1,1 W
+    o tempo todo em que a bateria está cheia ao sol. Não compensa.
+  * Recomendação: manter o SMAJ5.0A contra surtos E especificar o painel pelo Voc.
+    Frio (0 °C) e céu limpo multiplicam o Voc de catálogo por 1.074;
+    para ficar em 6,0 V o painel precisa de Voc <= 5.59 V a 25 °C. O item de BOM do
+    painel deve dizer isso (painéis '5 V / 1 W' comuns têm Voc de 6,0 a 6,5 V).

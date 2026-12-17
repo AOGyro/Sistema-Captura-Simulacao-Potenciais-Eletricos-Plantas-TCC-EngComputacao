@@ -1,0 +1,152 @@
+==============================================================================================
+ORCAMENTO ENERGETICO — de onde sai (e de onde NAO sai) a corrente do no
+==============================================================================================
+
+CONSUMIDORES, por datasheet (valores ja usados no projeto)
+----------------------------------------------------------------------------------------------
+bloco                              ativo    dormindo   observacao
+ESP32-C3 CPU @80 MHz            25.000 mA      5.0 uA   deep sleep 5 uA
+SX1276 LoRa TX @20 dBm         120.000 mA      0.2 uA   sleep 0,2 uA - PA_BOOST
+SX1276 LoRa RX                  12.000 mA      0.2 uA   so se houver downlink
+ADS122C04                        0.415 mA      0.5 uA   modo normal / power-down
+INA333                           0.050 mA           —   sem power-down proprio
+MCP6002 (2 canais)               0.200 mA           —   sem shutdown no MCP6002
+B0305S-1W (repouso)             14.000 mA           —   10 a 18 mA, SEM CARGA
+MCP73871 (quiescente)            0.075 mA           —   a confirmar em datasheet
+
+==============================================================================================
+O ERRO DOS 800 mA
+----------------------------------------------------------------------------------------------
+  Ilha analogica inteira (INA333+MCP6002+ADS122C04) .... 0.665 mA
+  + repouso do B0305S ................................. 14.0 mA
+  = lado analogico com isolador ....................... 14.7 mA
+  + ESP32-C3 acordado ................................. 25.0 mA
+  + SX1276 transmitindo a 20 dBm ...................... 120.0 mA
+  ------------------------------------------------------------
+  PIOR CASO INSTANTANEO, tudo ligado e transmitindo ... 159.7 mA
+
+  Os 800 mA nao aparecem em lugar nenhum do lado da CARGA.
+  Onde eles existem: na ENTRADA, quando o MCP73871 carrega a bateria a
+  ~1 A ao mesmo tempo que alimenta o sistema. Isso e corrente que ENTRA
+  do painel, nao corrente que SAI da bateria a noite.
+
+==============================================================================================
+A NOITE: 12 h sem sol, quanto a bateria realmente entrega
+==============================================================================================
+
+cenario                                   analog      MCU     LoRa     TOTAL  % de 2,5 Ah
+----------------------------------------------------------------------------------------------
+continuo: analogico sempre ligado, TX/60 s    176.0h    2.56h    1.20h    179.7h         7.2%
+continuo, TX/10 min                       176.0h    0.31h    0.12h    176.4h         7.1%
+ciclado: liga 30 s a cada 5 min            17.6h   30.05h    0.24h     47.9h         1.9%
+ciclado: liga 30 s a cada 15 min            5.9h   10.06h    0.08h     16.0h         0.6%
+ciclado: liga 30 s a cada 60 min            1.5h    2.56h    0.02h      4.0h         0.2%
+       (colunas em mAh)
+
+  Mesmo no pior cenario — ilha analogica ligada as 12 h inteiras — a noite
+  custa 180 mAh, ou seja 7.2 % de uma celula de 2,5 Ah.
+
+  Nao sao necessarios 10 Ah. Sao necessarios menos de 0,25 Ah.
+
+==============================================================================================
+AUTONOMIA SEM SOL NENHUM (dias nublados seguidos), celula de 2,5 Ah
+----------------------------------------------------------------------------------------------
+cenario                                   mA medio       autonomia
+continuo: analogico sempre ligado, TX/60 s     14.98 mA          7.0 dias
+continuo, TX/10 min                        14.70 mA          7.1 dias
+ciclado: liga 30 s a cada 5 min             3.99 mA         26.1 dias
+ciclado: liga 30 s a cada 15 min            1.33 mA         78.1 dias
+ciclado: liga 30 s a cada 60 min            0.34 mA        308.8 dias
+
+==============================================================================================
+O PAINEL: 5 V 1 A = 5 W em Goiania
+----------------------------------------------------------------------------------------------
+  ideal, aponta perfeito, limpo                 27.00 Wh/dia =    7297 mAh a 3,7 V
+  realista: angulo fixo, sujeira, temperatura   13.50 Wh/dia =    3649 mAh a 3,7 V
+  pessimo: nublado pesado o dia todo             5.40 Wh/dia =    1459 mAh a 3,7 V
+
+  Consumo do pior cenario em 24 h ................ 359 mAh/dia
+  Sobra no caso realista ......................... 10.1x o consumo
+  Ate no caso pessimo ............................ 4.1x o consumo
+
+  O painel de 5 W esta SUPERDIMENSIONADO por quase uma ordem de grandeza.
+  Um de 1 W ja fecharia o balanco com folga de 2x no caso realista.
+============================================================================================
+MCP73871 — numeros de datasheet (DS20002090E)
+============================================================================================
+
+  Corrente propria do CI (I_SS):
+      carregando ............ 2500 uA tip / 3750 uA max
+      carga completa .........  260 uA tip /  350 uA max   <-- o que vale de dia
+      standby ................  180 uA tip /  300 uA max   <-- o que vale a noite
+      shutdown ...............   28 uA tip /   50 uA max
+
+  Faixa de entrada V_IN ....... V_REG + 0,3 V ate 6,0 V
+  R_DS_ON do passa IN->OUT .... 200 mohm
+  Limite AC-adapter ........... 1650 mA tip (SEL = alto)
+  Corrente de carga ........... PROG1 = 1 kohm -> 1000 mA
+                                PROG1 = 10 kohm -> 100 mA
+  Terminacao .................. PROG3 = 10 kohm -> 100 mA
+                                PROG3 = 100 kohm -> 10 mA
+  Limiar do VPCC .............. 1,23 V, tolerancia +-3 %
+
+--------------------------------------------------------------------------------------------
+A ESTRATEGIA QUE QUASE NINGUEM USA: o pino VPCC como MPPT de pobre
+--------------------------------------------------------------------------------------------
+  Citacao do datasheet, secao 4.12:
+    "If the voltage on the IN pin drops to a preset value determined by the
+     threshold established at the VPCC input due to a limited amount of input
+     current or input source impedance, the battery charging current is
+     reduced... while maintaining the maximum power output of the adapter."
+
+  Isso e exatamente o comportamento que um painel solar precisa. Sem ele, o
+  carregador puxa corrente demais, arrasta o painel para longe do ponto de
+  maxima potencia e a saida COLAPSA. Com ele, o painel fica preso perto do Vmp.
+
+  O datasheet ainda avisa: o recurso pode ser DESABILITADO ligando VPCC ao
+  pino IN — que e o que a maioria dos projetos de referencia faz, porque
+  foram pensados para adaptador AC, nao para painel.
+
+  Divisor para prender o painel no Vmp:
+  Vmp alvo      R_topo    R_base   limiar real     erro
+      4.6V       270k      100k         4.55V    -1.1%
+      5.0V       301k      100k         4.93V    -1.4%
+      5.4V       330k      100k         5.29V    -2.1%
+
+  Corrente pelo divisor (perda permanente): 12.5 uA — desprezivel.
+
+--------------------------------------------------------------------------------------------
+PERIGO: o painel de 5 V pode estourar o V_IN maximo de 6,0 V
+--------------------------------------------------------------------------------------------
+  Um painel 'de 5 V' costuma ter Voc de 6,0 a 6,5 V, e Voc SOBE quando esfria
+  (~ -0,3 %/K, ou seja mais tensao no frio). Em circuito aberto, de manha,
+  frio, com a bateria cheia e o carregador em standby, a entrada do MCP73871
+  pode passar dos 6 V absolutos.
+
+  Mitigacao obrigatoria: um TVS/zener de ~5,6 V na entrada, ou escolher um
+  painel cujo Voc especificado seja < 6 V a 25 C com margem de temperatura.
+  Custa centavos e evita perder o carregador na primeira manha fria.
+
+============================================================================================
+OS MOSFETS DE CORTE: onde valem e onde atrapalham
+============================================================================================
+
+  CORTAR A ILHA ANALOGICA — cortar a ENTRADA do B0305S, no lado digital.
+    Mata de uma vez os 14 mA de repouso do isolador E os 0,665 mA da ilha.
+    Nao atravessa a barreira: o controle fica todo no lado digital.
+    Peca: TPS22860DBVR (C132005, 1666 em estoque) — load switch de fuga
+    ultrabaixa, 200 mA, ja com controle de slew rate.
+    Alternativa barata: SI2301 P-MOSFET (C28642376, 632 mil em estoque),
+    mas exige resistor de gate + pull-up e nao controla o slew.
+    CUSTO: 46 s de assentamento a cada religamento (ver roteiro 08).
+
+  CORTAR O LORA — NAO FACA.
+    O SX1276 dorme em 0,2 uA. Um load switch tem fuga propria da mesma ordem,
+    entao a economia e ZERO. E pior: com a alimentacao cortada e as linhas SPI
+    do MCU ainda em nivel alto, a corrente entra pelos diodos de ESD e
+    RE-ALIMENTA o chip por caminho parasita. E um bug classico. Use o sleep.
+
+  CORTAR O MCU — NAO FACA. Deep sleep do ESP32-C3 e 5 uA.
+
+  CORTAR O CARREGADOR — impossivel, e ele que gerencia a bateria.
+    Os 180-260 uA do MCP73871 sao piso fixo do sistema.
