@@ -15,6 +15,9 @@
 
 **Banca examinadora:** Prof. Pedro Araujo Valle · Prof. Dr. José Olimpio Ferreira
 
+📄 **Monografia no Repositório Acadêmico da PUC Goiás:**
+<https://repositorio.pucgoias.edu.br/jspui/handle/123456789/11810>
+
 ---
 
 ## Descrição do Projeto
@@ -279,6 +282,9 @@ Os slides da defesa estão em
 (versão em PDF: [`apresentacao/Apresentacao_TCC.pdf`](apresentacao/Apresentacao_TCC.pdf)).
 
 ## Monografia
+
+Versão publicada no Repositório Acadêmico da PUC Goiás:
+<https://repositorio.pucgoias.edu.br/jspui/handle/123456789/11810>
 
 [`monografia/Monografia_TCC.pdf`](monografia/Monografia_TCC.pdf) — versão entregue.
 [`monografia/Monografia_TCC_Estendido.pdf`](monografia/Monografia_TCC_Estendido.pdf) — versão estendida.
