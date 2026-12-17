@@ -228,7 +228,8 @@ Os arquivos grandes não ficam no repositório:
   [`gemeo-digital/LEIA-ME_Dados_Simulados.md`](gemeo-digital/LEIA-ME_Dados_Simulados.md)
   para o formato e as limitações. Disponível sob pedido ao autor.
 - **Instalador do gêmeo digital para Windows** (`PMI_GemeoDigital_Instalador.exe`,
-  v0.4, 68 MB): publicado na aba *Releases* do repositório.
+  v0.5, 68 MB): baixe em
+  [*Releases* → v0.5.20261210](https://github.com/AOGyro/Sistema-Captura-Simulacao-Potenciais-Eletricos-Plantas-TCC-EngComputacao/releases/latest).
 
 As gravações reais usadas na validação (`gemeo-digital/validacao/dados_reais/`) vêm da
 base pública Libreria (Libreria de Madariaga et al., 2024), gravada com Plant SpikerBox.
