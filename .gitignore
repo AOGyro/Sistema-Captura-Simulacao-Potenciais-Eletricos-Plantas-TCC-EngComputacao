@@ -28,3 +28,7 @@ Thumbs.db
 
 # Histórico local do KiCad
 .history/
+
+# Arquivos de trava do KiCad
+*.lck
+~*.lck

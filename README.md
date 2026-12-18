@@ -132,6 +132,10 @@ de instrumentação. Simulação SPICE. Gêmeo digital.
 O PDF completo do esquemático está em
 [`hardware/kicad/PMI_Hierarquico.pdf`](hardware/kicad/PMI_Hierarquico.pdf).
 
+O projeto da placa (PCB de 2 camadas, já roteada) está em
+[`hardware/kicad/PMI_Placa/`](hardware/kicad/PMI_Placa/), e os arquivos de fabricação
+(Gerbers, furação e posicionamento) em [`hardware/fabricacao/`](hardware/fabricacao/).
+
 ---
 
 ## Resultados em Figuras
@@ -151,6 +155,8 @@ O PDF completo do esquemático está em
 ├── apresentacao/        # Slides da defesa (PPTX e PDF)
 ├── hardware/
 │   ├── kicad/           # Projeto KiCad hierárquico (PMI_Hierarquico.kicad_pro) + PDF
+│   │   └── PMI_Placa/   # Projeto da placa (PCB roteada, PMI_Placa.kicad_pro)
+│   ├── fabricacao/      # Gerbers, furação, posicionamento e zip para a fábrica
 │   └── bom/             # Lista de materiais (bom.csv, bom_verificada.csv)
 ├── firmware/
 │   ├── pmi_no/          # Firmware do nó (ESP32-C3) — comece por config.h e pmi_no.ino
@@ -186,6 +192,10 @@ cd Sistema-Captura-Simulacao-Potenciais-Eletricos-Plantas-TCC-EngComputacao
 
 Abra `hardware/kicad/PMI_Hierarquico.kicad_pro` no **KiCad 10**. Para só olhar, use o
 `PMI_Hierarquico.pdf`. Detalhes em [`docs/LEIA-ME_Esquematico.md`](docs/LEIA-ME_Esquematico.md).
+
+Para ver a placa (PCB roteada), abra `hardware/kicad/PMI_Placa/PMI_Placa.kicad_pro`. Os
+Gerbers, a furação e o posicionamento estão em `hardware/fabricacao/` (a placa não foi
+fabricada).
 
 ### 2. Rodar as simulações do circuito
 

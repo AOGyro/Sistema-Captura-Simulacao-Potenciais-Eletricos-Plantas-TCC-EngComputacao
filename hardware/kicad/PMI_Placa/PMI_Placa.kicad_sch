@@ -1,0 +1,833 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "5e84dc69-62e3-456a-ba9e-8fdbdfe755db")
+	(paper "A3")
+	(title_block
+		(title "PMI - biopotenciais vegetais - raiz (diagrama de blocos)")
+		(date "2026-09-27")
+		(rev "A")
+		(company "PUC Goias - Engenharia de Computacao - TCC")
+		(comment 1 "Sistema a bateria com carregador solar, custo minimo (LCSC)")
+	)
+	(lib_symbols)
+	(text "S1 - eletrodos e protecao"
+		(exclude_from_sim yes)
+		(at 21.59 93.98 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "07f6c72b-543b-4bfc-aac0-0ec746a50afc")
+	)
+	(text "S4 - ADS122C04 (filtro so digital)"
+		(exclude_from_sim yes)
+		(at 171.45 93.98 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "1605f84c-ca63-4b27-a796-9187e9b74a9e")
+	)
+	(text "A6+A7 - LC e TLV70433 (+3V3A)"
+		(exclude_from_sim yes)
+		(at 171.45 189.23 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "1c88b9cf-24fd-4a22-95b8-ad1bc73dfd6c")
+	)
+	(text "S6 - ESP32-C3 e LoRa"
+		(exclude_from_sim yes)
+		(at 321.31 93.98 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "1f113019-f74e-45ca-84c4-809cb4e1b0f8")
+	)
+	(text "LADO DIGITAL (GND)"
+		(exclude_from_sim yes)
+		(at 320.04 21.59 0)
+		(effects
+			(font
+				(size 2.2 2.2)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "21295b34-b218-4a1c-9455-94bd569dbe8a")
+	)
+	(text "S2+S3 - INA333 e referencia"
+		(exclude_from_sim yes)
+		(at 96.52 93.98 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "38cbf837-72af-4c0c-8f51-e7c5f5fca52a")
+	)
+	(text "A1-A4 - painel, carga, AP2112K (+3V3)"
+		(exclude_from_sim yes)
+		(at 321.31 194.31 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "790131e0-fae5-4e02-930f-66ae5c4765f7")
+	)
+	(text "PMI - INTERFACE PLANTA-MAQUINA DE BAIXO CUSTO - DIAGRAMA DE BLOCOS\nCada caixa e uma folha (duplo clique para entrar). Os fios entre caixas sao\nos pinos hierarquicos do diagrama de blocos (Kicad_Project/diagrama_blocos).\nAlimentacao (+3V3A/GNDA na ilha analogica, +3V3/GND no lado digital) entra\nem cada folha por simbolo de power, sem fio aqui. GND e GNDA NUNCA se ligam:\nso a folha 'barreira' tem os dois, um de cada lado do isolador.\nCodigos S1-S6 e A1-A7 = os mesmos da monografia (cap. 3 e cap. 5)."
+		(exclude_from_sim yes)
+		(at 20.32 214.63 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "97674915-ee9a-4dfe-9390-c5f2f3b5841f")
+	)
+	(text "S5+A5 - ISO1540 e B0305S"
+		(exclude_from_sim yes)
+		(at 246.38 93.98 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left top)
+		)
+		(uuid "e05d2719-fb1a-463d-b254-c8e1837f9c90")
+	)
+	(text "ILHA ANALOGICA (GNDA)"
+		(exclude_from_sim yes)
+		(at 20.32 21.59 0)
+		(effects
+			(font
+				(size 2.2 2.2)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "ec1f01fd-b9e2-407b-b201-fdcb1bdfea5f")
+	)
+	(wire
+		(pts
+			(xy 320.04 160.02) (xy 309.88 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "105340bc-f8f6-4aca-be0d-674d6d213cf0")
+	)
+	(wire
+		(pts
+			(xy 245.11 90.17) (xy 229.87 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f35f38a-1269-4236-9537-a69ed47f9d5c")
+	)
+	(wire
+		(pts
+			(xy 320.04 170.18) (xy 304.8 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4714a742-7c1c-4dd5-9a27-93aba80a7169")
+	)
+	(wire
+		(pts
+			(xy 214.63 64.77) (xy 245.11 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b2e61c1-8f56-435d-8fbc-2c8db85b42af")
+	)
+	(wire
+		(pts
+			(xy 214.63 54.61) (xy 245.11 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5401bc2f-42d0-4a4b-bde8-dc0fc0366050")
+	)
+	(wire
+		(pts
+			(xy 139.7 64.77) (xy 170.18 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c952a25-4da4-453d-8da6-db79dbe8c575")
+	)
+	(wire
+		(pts
+			(xy 304.8 170.18) (xy 304.8 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "655e5c79-1492-44ef-903f-808e143550bf")
+	)
+	(wire
+		(pts
+			(xy 229.87 160.02) (xy 214.63 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "68ca80d1-317f-4abd-bd8e-8a746a3a9c21")
+	)
+	(wire
+		(pts
+			(xy 139.7 54.61) (xy 170.18 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6cae51cd-5568-421a-9b14-483047262bf1")
+	)
+	(wire
+		(pts
+			(xy 64.77 85.09) (xy 95.25 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d2dc8c1-bbfd-4a1a-b676-5b03542b3d45")
+	)
+	(wire
+		(pts
+			(xy 289.56 64.77) (xy 320.04 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "867cc23e-cb5a-4013-b3a6-0c9f73465f77")
+	)
+	(wire
+		(pts
+			(xy 289.56 54.61) (xy 320.04 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b75df0e-e143-4012-a4ae-8012ec2ea12c")
+	)
+	(wire
+		(pts
+			(xy 304.8 80.01) (xy 320.04 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8b7b6e5-3b95-405d-a41d-1706e8459e13")
+	)
+	(wire
+		(pts
+			(xy 309.88 87.63) (xy 320.04 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b3e78d33-6ca6-451e-b574-b26688d84638")
+	)
+	(wire
+		(pts
+			(xy 229.87 90.17) (xy 229.87 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd427574-f207-4c9d-acaf-71a4c24f028f")
+	)
+	(wire
+		(pts
+			(xy 64.77 54.61) (xy 95.25 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d43f695c-17a4-4cc7-bb82-d42a6eb2f2ac")
+	)
+	(wire
+		(pts
+			(xy 64.77 64.77) (xy 95.25 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d8938a2d-2fe3-441f-9915-c393baa68ecf")
+	)
+	(wire
+		(pts
+			(xy 309.88 160.02) (xy 309.88 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f2e7d74e-5b90-4cdb-b9bf-8bc556ac9848")
+	)
+	(sheet
+		(at 320.04 149.86)
+		(size 59.69 49.53)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "22d164ff-8a45-48b9-b37a-1ee33a193d5b")
+		(property "Sheetname" "energia"
+			(at 320.04 148.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "energia.kicad_sch"
+			(at 320.04 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VBAT_S" output
+			(at 320.04 160.02 180)
+			(uuid "70ad5cbd-43a3-44ca-8576-451f4fba3c86")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "STAT" output
+			(at 320.04 170.18 180)
+			(uuid "d9d5ba83-ee84-4a24-8490-f01657546bd9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(sheet
+		(at 95.25 39.37)
+		(size 44.45 59.69)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "753b0cd8-abf3-4cb1-86b0-4d7b4ed42438")
+		(property "Sheetname" "amplificador"
+			(at 95.25 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "amplificador.kicad_sch"
+			(at 95.25 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "IN_P" input
+			(at 95.25 54.61 180)
+			(uuid "a57d83be-e1bc-4c13-9115-f583ae854c16")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "IN_N" input
+			(at 95.25 64.77 180)
+			(uuid "66ed6712-50d5-4350-bb9f-390f8aceeb58")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "REF_DRV" output
+			(at 95.25 85.09 180)
+			(uuid "025d801f-8790-47b8-a6ae-d46eb9245cac")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "V_INA" output
+			(at 139.7 54.61 0)
+			(uuid "929afc7e-a8c8-4e04-919b-d00989ef3ab9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "VREF" output
+			(at 139.7 64.77 0)
+			(uuid "9e407ba2-5e3a-4613-84d2-ea83bb94a87d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(sheet
+		(at 170.18 39.37)
+		(size 44.45 59.69)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8d802ec1-6373-4fcb-a34c-7a8a0915f9b9")
+		(property "Sheetname" "conversor"
+			(at 170.18 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "conversor.kicad_sch"
+			(at 170.18 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "V_INA" input
+			(at 170.18 54.61 180)
+			(uuid "ff4d4b4f-d255-4224-ba46-49ae904e0b1c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VREF" input
+			(at 170.18 64.77 180)
+			(uuid "2e253c34-ef73-416c-a22a-a7eaf27608a4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SDA_A" bidirectional
+			(at 214.63 54.61 0)
+			(uuid "96146a86-8f92-42fc-8f2a-aadd093058ab")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SCL_A" bidirectional
+			(at 214.63 64.77 0)
+			(uuid "8d41d7f1-53e4-4df3-9740-06e0806912db")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(sheet
+		(at 170.18 149.86)
+		(size 44.45 44.45)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "91344136-1e0b-4d85-920c-a5d5a5dc3c9d")
+		(property "Sheetname" "fonte_analogica"
+			(at 170.18 148.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fonte_analogica.kicad_sch"
+			(at 170.18 195.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "+5V_ISO" input
+			(at 214.63 160.02 0)
+			(uuid "521cde27-352c-49a9-9950-94409b7abd65")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(sheet
+		(at 20.32 39.37)
+		(size 44.45 59.69)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a5535e9f-4cfb-4a88-84cc-db9c9e8c0279")
+		(property "Sheetname" "entrada"
+			(at 20.32 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "entrada.kicad_sch"
+			(at 20.32 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "IN_P" output
+			(at 64.77 54.61 0)
+			(uuid "5dfd9667-af62-46cb-8b66-8829f098f54c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "IN_N" output
+			(at 64.77 64.77 0)
+			(uuid "62cdfabd-2523-4027-8baa-eca53d62eac4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "REF_DRV" input
+			(at 64.77 85.09 0)
+			(uuid "21ea4b11-feec-4d52-8990-6513f5698a79")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(sheet
+		(at 245.11 39.37)
+		(size 44.45 59.69)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b65959c0-31c6-4939-af6f-df3afc087f1b")
+		(property "Sheetname" "barreira"
+			(at 245.11 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "barreira.kicad_sch"
+			(at 245.11 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "SDA_A" bidirectional
+			(at 245.11 54.61 180)
+			(uuid "1fa1fba2-3760-4985-a6a7-c8de4b790ef4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SCL_A" bidirectional
+			(at 245.11 64.77 180)
+			(uuid "1bbc8166-b429-45f8-8c92-1f50f11a6f3f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+5V_ISO" output
+			(at 245.11 90.17 180)
+			(uuid "22b47139-41be-4d2d-b422-af1d2ec12740")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SDA" bidirectional
+			(at 289.56 54.61 0)
+			(uuid "3a17ebe3-c2e7-4e0e-91d5-1b1316eb5c23")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SCL" bidirectional
+			(at 289.56 64.77 0)
+			(uuid "ecfc3458-6161-405c-8199-b7aad1c158f8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(sheet
+		(at 320.04 39.37)
+		(size 59.69 59.69)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "cff9f4b7-a851-43a0-8038-2783b3faa075")
+		(property "Sheetname" "mcu_radio"
+			(at 320.04 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu_radio.kicad_sch"
+			(at 320.04 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "SDA" bidirectional
+			(at 320.04 54.61 180)
+			(uuid "506cee32-4e90-4b54-99b5-7b88f4fc67e7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SCL" bidirectional
+			(at 320.04 64.77 180)
+			(uuid "9b0955ac-ebc0-40a6-9cbc-03b448953fe2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "STAT" input
+			(at 320.04 80.01 180)
+			(uuid "c73ed35c-56e2-4c62-a482-25ebfbb60010")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VBAT_S" input
+			(at 320.04 87.63 180)
+			(uuid "f7124051-2827-429a-9685-a68e26058c35")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
